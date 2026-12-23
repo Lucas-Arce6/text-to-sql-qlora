@@ -108,6 +108,10 @@ guardada.
 En VS Code, Ejecutar y depurar (F5):
 - **SQL: el antes y el después del curso**: preguntale a la tienda en inglés y mirá las dos
   respuestas.
-- **SQL: dar un curso con perillas**: un curso cortito, de unos 5 minutos. Escribí, por ejemplo,
-  `miprueba --set examples=300 looks=3 score_sample=50`.
+- **SQL: dar un curso con perillas**: pregunta qué escribir después del programa, un nombre nuevo y
+  las perillas. Dos cursos cortitos para ver los síntomas:
+  - `memoria --set examples=100 epochs=10 looks=4 score_sample=0` (7 minutos): cien ejercicios, diez
+    veces. En lo estudiado el error se va casi a cero y en el simulacro sube de 0,29 a 0,44.
+  - `bruto --set examples=1000 lr=0.01 looks=4 score_sample=0` (2 minutos y medio): correcciones
+    cincuenta veces más grandes. Las cuentas explotan y el programa corta y te dice qué tocar.
 - **SQL: la nota del antes y del después**: la tabla de los exámenes, sin usar la placa.
