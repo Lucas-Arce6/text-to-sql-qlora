@@ -1,0 +1,20 @@
+# Versiones fijas: las mismas con las que se midió todo (Python 3.13).
+# PyTorch: con una placa NVIDIA va la de CUDA (2.15.0+cu132), que se instala desde el índice de
+# PyTorch:
+#   --extra-index-url https://download.pytorch.org/whl/cu132
+torch==2.15.0
+transformers==5.27.1
+accelerate==1.16.0
+bitsandbytes==0.51.0
+# La 27.0.0 salió el 21/12/2026 y Windows (Smart App Control) todavía la bloquea por nueva.
+pyarrow==26.0.1
+numpy==2.5.5
+
+# El curso (desde la etapa 2)
+peft==0.22.0
+trl==1.20.0
+datasets==5.2.0
+
+# Para desarrollar: tests y formato.
+pytest==9.2.0
+ruff==0.17.6
