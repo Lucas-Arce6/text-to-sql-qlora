@@ -1,0 +1,11 @@
+[project]
+name = "text-to-sql-qlora"
+version = "0.1.0"
+description = "A small LLM fine-tuned with QLoRA to turn English questions into SQL, graded by running the queries."
+requires-python = ">=3.13"
+
+[tool.ruff]
+line-length = 100
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
