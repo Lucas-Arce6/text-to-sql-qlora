@@ -158,4 +158,4 @@ margen de 0,01. `rank-64` no le gana a la de arranque por ese margen (0,005).
 ### Tarea 7: cierre
 - [x] Todo el taller en verde, `ruff` limpio, revisión del agente `revisor`, botones en
   `.vscode/launch.json`, README, tour en `docs/tour-etapa-2.md`.
-- [ ] Exportar a `publico/text-to-sql-qlora`, rama `etapa-2`, PR con la revisión como comentario.
+- [x] Exportar a `publico/text-to-sql-qlora`, rama `etapa-2`, PR con la revisión como comentario.
