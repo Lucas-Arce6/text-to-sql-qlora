@@ -67,14 +67,14 @@ def why_unusable(database: str, sql: str) -> str | None:
         return "broken_database"
 
 
-def _same(text: str) -> str:
+def same_text(text: str) -> str:
     """Para comparar sin que importen mayúsculas ni espacios."""
     return " ".join(text.lower().split())
 
 
 def tables_of(database: str) -> set[str]:
     """Las tablas de una base, sin sus filas: cada CREATE TABLE, para comparar."""
-    return {_same(create) for create in _CREATE.findall(database)}
+    return {same_text(create) for create in _CREATE.findall(database)}
 
 
 def split_study(
@@ -90,12 +90,12 @@ def split_study(
 
     def without(candidates: list[Example], reserved: Iterable[Example]) -> list[Example]:
         reserved = list(reserved)
-        questions = {_same(e.question) for e in reserved}
-        databases = {_same(e.database) for e in reserved}
+        questions = {same_text(e.question) for e in reserved}
+        databases = {same_text(e.database) for e in reserved}
         return [
             e
             for e in candidates
-            if _same(e.question) not in questions and _same(e.database) not in databases
+            if same_text(e.question) not in questions and same_text(e.database) not in databases
         ]
 
     pool = without(pool, exam)

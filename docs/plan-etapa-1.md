@@ -160,4 +160,4 @@ NOMBRE [NOMBRE...]` → la tabla por parte; `paired_margin(a: list[bool], b: lis
 ### Tarea 8: cierre
 - [x] Todo el taller en verde, `ruff` limpio, revisión del agente `revisor`, botones en
   `.vscode/launch.json`, tour en `docs/tour-etapa-1.md`, perillas medidas en el simulacro.
-- [ ] Exportar a `publico/text-to-sql-qlora`, rama `etapa-1`, PR con la revisión como comentario.
+- [x] Exportar a `publico/text-to-sql-qlora`, rama `etapa-1`, PR con la revisión como comentario.

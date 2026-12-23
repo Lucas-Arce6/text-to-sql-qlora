@@ -5,11 +5,37 @@ Los programas que lo usan no saben de placas ni de fichas: le dan conversaciones
 
 import time
 from collections.abc import Sequence
+from contextlib import AbstractContextManager, nullcontext
+from pathlib import Path
 
 import torch
+from peft import PeftConfig, PeftModel
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
 from text2sql.config import ModelConfig
+
+
+class AdapterError(Exception):
+    """Los post-its no van con este modelo, o no están."""
+
+
+def add_adapter(model, folder: str, config: ModelConfig) -> PeftModel:
+    """Le pega al modelo los post-its de un curso. Tienen que ser de ese mismo modelo."""
+    if not (Path(folder) / "adapter_config.json").exists():
+        raise AdapterError(f"en {folder} no hay post-its: primero corré train_lora.py")
+    notes = PeftConfig.from_pretrained(folder)
+    if notes.base_model_name_or_path != config.name:
+        raise AdapterError(
+            f"esos post-its son de {notes.base_model_name_or_path}, y el modelo es {config.name}"
+        )
+    if notes.revision != config.revision:
+        raise AdapterError(f"esos post-its son de otra versión de {config.name}")
+    return PeftModel.from_pretrained(model, folder).eval()
+
+
+def without_adapter(model) -> AbstractContextManager:
+    """Mientras dura, los post-its no cuentan: contesta el modelo de antes. Después vuelven solos."""
+    return model.disable_adapter() if isinstance(model, PeftModel) else nullcontext()
 
 
 def load_model(config: ModelConfig):
@@ -35,7 +61,19 @@ def load_model(config: ModelConfig):
         use_safetensors=True,  # un formato que solo guarda números: no puede traer programas
         use_kernels=False,  # no bajar ni correr código extra de internet
     )
+    if config.adapter:
+        model = add_adapter(model, config.adapter, config)
     return model.eval(), tokenizer
+
+
+def chat_text(tokenizer, messages: list[dict], thinking: bool = False) -> str:
+    """La hoja tal como la lee el modelo, hasta donde le toca escribir a él.
+
+    La usan el examen y el curso: así estudia exactamente con la hoja que después le toman.
+    """
+    return tokenizer.apply_chat_template(
+        messages, tokenize=False, add_generation_prompt=True, enable_thinking=thinking
+    )
 
 
 def in_batches(lengths: Sequence[int], extra: int, limit: int) -> list[list[int]]:
@@ -55,17 +93,15 @@ def in_batches(lengths: Sequence[int], extra: int, limit: int) -> list[list[int]
 
 
 @torch.inference_mode()
-def answer(model, tokenizer, conversations: Sequence[list[dict]], config: ModelConfig) -> list[str]:
+def answer(
+    model,
+    tokenizer,
+    conversations: Sequence[list[dict]],
+    config: ModelConfig,
+    quiet: bool = False,
+) -> list[str]:
     """Contesta todas las conversaciones y devuelve los textos en el mismo orden."""
-    texts = [
-        tokenizer.apply_chat_template(
-            messages,
-            tokenize=False,
-            add_generation_prompt=True,
-            enable_thinking=config.thinking,
-        )
-        for messages in conversations
-    ]
+    texts = [chat_text(tokenizer, messages, config.thinking) for messages in conversations]
     lengths = [len(ids) for ids in tokenizer(texts)["input_ids"]] if texts else []
     answers = [""] * len(texts)
     done, start = 0, time.perf_counter()
@@ -83,6 +119,6 @@ def answer(model, tokenizer, conversations: Sequence[list[dict]], config: ModelC
         for i, text in zip(batch, tokenizer.batch_decode(written, skip_special_tokens=True)):
             answers[i] = text
         done += len(batch)
-        if len(texts) > 1:
+        if len(texts) > 1 and not quiet:
             print(f"  {done}/{len(texts)} en {time.perf_counter() - start:.0f} s", flush=True)
     return answers

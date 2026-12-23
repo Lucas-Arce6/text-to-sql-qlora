@@ -10,10 +10,11 @@ bitsandbytes==0.51.0
 pyarrow==26.0.1
 numpy==2.5.5
 
-# El curso (desde la etapa 2)
+# El curso (train_lora.py)
 peft==0.22.0
 trl==1.20.0
 datasets==5.2.0
+matplotlib==3.11.2  # la curva
 
 # Para desarrollar: tests y formato.
 pytest==9.2.0
