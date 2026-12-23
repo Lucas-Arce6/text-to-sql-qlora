@@ -4,8 +4,9 @@ Cada programa arranca con las de fábrica y se le tocan desde la línea de coman
 
     python ask.py --set shots=3 sample_rows=0
 
-Hay una caja por tema: `PromptConfig` (qué ve el modelo antes de contestar) y `ModelConfig` (cuál es
-y cómo contesta). `with_settings` pone cada `campo=valor` en la caja que tiene esa perilla.
+Hay una caja por tema: `PromptConfig` (qué ve el modelo antes de contestar), `ModelConfig` (cuál es y
+cómo contesta) y `TrainConfig` (cómo es el curso). `with_settings` pone cada `campo=valor` en la caja
+que tiene esa perilla.
 """
 
 from argparse import ArgumentParser
@@ -40,6 +41,7 @@ class ModelConfig:
     name: str = "Qwen/Qwen3-1.7B"
     # La versión exacta: el mismo nombre puede cambiar de contenido, esta clave no.
     revision: str = "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+    adapter: str = ""  # la carpeta con los post-its de un curso. Vacío: el modelo tal como viene
     four_bit: bool = True  # cada número en 4 bits: como una foto en baja calidad que se entiende
     # Cuántas fichas se procesan a la vez. Con 14.000 usa unos 4 GB de la placa; con 24.000 ya no
     # entra y Windows pasa lo que sobra a la memoria común: anda, pero mucho más lento.
@@ -50,6 +52,29 @@ class ModelConfig:
     def __post_init__(self) -> None:
         _require(self.batch_tokens >= 1, "batch_tokens", "1 o más", self)
         _require(self.max_new_tokens >= 1, "max_new_tokens", "1 o más", self)
+
+
+@dataclass(frozen=True)
+class TrainConfig:
+    """Cómo es el curso."""
+
+    examples: int = 5000  # cuántos ejercicios del estudio hace
+    epochs: int = 1  # cuántas veces pasa por los mismos ejercicios
+    rank: int = 16  # el tamaño de los post-its: cuánto puede anotar en cada capa
+    lr: float = 2e-4  # el tamaño de cada corrección
+    batch_size: int = 4  # cuántos entran juntos en la placa. Si no hay lugar, es lo que se baja
+    accumulate: int = 4  # cuántas tandas junta antes de corregir: 4 de a 4 corrigen como una de 16
+    max_tokens: int = 512  # un ejercicio más largo que esto no se usa
+    looks: int = 5  # cuántas veces para a mirar cómo le va en el simulacro
+    score_sample: int = 200  # en cada parada, cuántas preguntas contesta de verdad (0: ninguna)
+    seed: int = 0
+
+    def __post_init__(self) -> None:
+        for name in ("examples", "epochs", "rank", "batch_size", "accumulate", "max_tokens"):
+            _require(getattr(self, name) >= 1, name, "1 o más", self)
+        _require(self.lr > 0, "lr", "más de 0", self)
+        _require(self.looks >= 1, "looks", "1 o más", self)
+        _require(self.score_sample >= 0, "score_sample", "0 o más", self)
 
 
 def _read(name: str, raw: str, now):
