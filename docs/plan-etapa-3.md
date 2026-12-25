@@ -133,5 +133,4 @@ soltar la placa. Su `run(orden)` muestra la salida, la copia a `colab-log.txt` e
 - [x] Leer los errores: ¿el grande también cruza tablas de más? Sí, más suave: de 1 a 7 de 65.
 - [x] `experimentos/p05_grande.md`, `docs/tour-etapa-3.md`, README, `launch.json`.
 - [x] Exportar al repo `text-to-sql-qlora`, rama `etapa-3`, y PR.
-- [ ] Con Lucas: un resumen corto de qué se construyó y cómo salió, y su OK para el merge. Sin perillas ni
-  chequeo: el 24/12 pidió más implementación y menos estudio. El ensayo de cortar el curso es opcional.
+- [x] Con Lucas: un resumen corto de qué se construyó y cómo salió, y su OK para el merge.

@@ -1,11 +1,29 @@
 """El programa que levanta la página: avisa antes de cargar el modelo, que tarda."""
 
+import importlib.util
 import socket
+from pathlib import Path
 
 import pytest
 
-import serve
 from text2sql.model import AdapterError
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _load_serve():
+    """Carga serve.py por su ruta.
+
+    En el taller hay otros proyectos con un serve.py: corriendo todos los tests juntos,
+    `import serve` agarraría el que pytest haya cargado primero.
+    """
+    spec = importlib.util.spec_from_file_location("p05_serve", ROOT / "serve.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+serve = _load_serve()
 
 
 @pytest.fixture

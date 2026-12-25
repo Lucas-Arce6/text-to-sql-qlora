@@ -23,6 +23,7 @@ const COLUMNS_OF = 20; // preguntas por columna en la hoja de respuestas
 const TEXTS = {
   title: ["The same SQL exam, before and after fine-tuning", "El mismo examen de SQL, antes y después del fine-tuning"],
   code: ["Code on GitHub", "El código, en GitHub"],
+  weights: ["Fine-tuned 1.7B on Hugging Face", "El 1.7B ajustado, en Hugging Face"],
   whyLink: ["Why, and what it still gets wrong", "Por qué, y qué sigue haciendo mal"],
   name: ["Name", "Nombre"],
   course: ["Course", "Curso"],
@@ -170,8 +171,8 @@ const WHY = [
         "El conjunto de datos público viene con errores en sus propias respuestas. Claude leyó 337 de sus preguntas una por una y descartó 137, cada una con su motivo.",
       ],
       [
-        "The public exam has two limits. Its questions are new to the model, but they come from the same synthetic dataset it studied. And many of its databases are so small that a wrong query can be right by luck. That is one reason for the coffee shop exam.",
-        "El examen público tiene dos límites. Sus preguntas son nuevas para el modelo, pero salen del mismo conjunto de datos sintético que estudió. Y muchas de sus bases son tan chicas que una consulta mal hecha puede acertar de suerte. Por eso, entre otras cosas, está el examen del café.",
+        "The public exam has two limits. Its questions were not in the course, but they come from the same synthetic dataset it studied. And many of its databases are so small that a wrong query can be right by luck. That is one reason for the coffee shop exam.",
+        "El examen público tiene dos límites. Sus preguntas no estaban en el curso, pero salen del mismo conjunto de datos sintético que estudió. Y muchas de sus bases son tan chicas que una consulta mal hecha puede acertar de suerte. Por eso, entre otras cosas, está el examen del café.",
       ],
     ],
   },

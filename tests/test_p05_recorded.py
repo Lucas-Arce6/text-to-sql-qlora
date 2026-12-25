@@ -137,10 +137,22 @@ def test_sin_ninguna_planilla_avisa(tmp_path):
 
 def test_si_falta_la_historia_del_curso_avisa(runs, monkeypatch, capsys):
     """La página anda igual, pero no puede contar cuánto duró el curso: mejor saberlo acá."""
+    for exam, questions in (("official", OFFICIAL), ("shop", SHOP)):
+        hand_in(runs, "base-3", exam, {q.id: q.sql for q in questions}, paper="with examples")
     monkeypatch.setattr(record_exam, "ENTRANTS", [SMALL])
     monkeypatch.setattr(record_exam, "PAGE", runs / "exam.json")
     record_exam.main(["--runs", str(runs)])
     assert "course.json" in capsys.readouterr().out
+
+
+def test_si_falta_una_planilla_no_pisa_el_examen_publicado(runs, monkeypatch):
+    """Quien baja el repo no tiene las planillas: correrlo le borraría las notas del grande."""
+    monkeypatch.setattr(record_exam, "ENTRANTS", [SMALL])
+    monkeypatch.setattr(record_exam, "PAGE", runs / "exam.json")
+    record_exam.PAGE.write_text("el publicado", encoding="utf-8")
+    with pytest.raises(SystemExit, match="base-3-official.json"):
+        record_exam.main(["--runs", str(runs)])
+    assert record_exam.PAGE.read_text(encoding="utf-8") == "el publicado"
 
 
 def test_la_pagina_nombra_preguntas_que_existen():

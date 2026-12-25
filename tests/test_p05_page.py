@@ -1,5 +1,6 @@
 """La versión fija de la página, para GitHub Pages: se arma sola, no pide nada y se comparte bien."""
 
+import importlib.util
 import re
 import subprocess
 import sys
@@ -7,10 +8,25 @@ from pathlib import Path
 
 import pytest
 
-import build_page
 from colab import pack
 
-PROJECT = Path(build_page.__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _load_build_page():
+    """Carga build_page.py por su ruta.
+
+    En el taller hay otros proyectos con un build_page.py: corriendo todos los tests juntos,
+    `import build_page` agarraría el que pytest haya cargado primero.
+    """
+    spec = importlib.util.spec_from_file_location("p05_build_page", ROOT / "build_page.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+build_page = _load_build_page()
+
 SITE = "https://lucas-arce6.github.io/text-to-sql-qlora/"
 
 
@@ -66,18 +82,18 @@ def test_se_arma_sin_instalar_nada():
     """GitHub la publica con Python solo: si pidiera PyTorch, bajaría un giga para copiar archivos."""
     program = "import sys, build_page; print(*sys.modules)"
     loaded = subprocess.run(
-        [sys.executable, "-c", program], cwd=PROJECT, capture_output=True, text=True, check=True
+        [sys.executable, "-c", program], cwd=ROOT, capture_output=True, text=True, check=True
     ).stdout.split()
     assert not {"torch", "transformers", "fastapi", "numpy"} & set(loaded)
 
 
 def test_lo_que_se_queda_en_casa_existe():
     """Un nombre mal escrito en esa lista mandaría el archivo a Colab. Va acá porque este test no viaja."""
-    assert [name for name in pack.PAGE if not (PROJECT / name).exists()] == []
+    assert [name for name in pack.PAGE if not (ROOT / name).exists()] == []
 
 
 def test_mientras_el_repo_sea_privado_no_se_publica_nada():
-    workflow = (PROJECT / ".github" / "workflows" / "page.yml").read_text(encoding="utf-8")
+    workflow = (ROOT / ".github" / "workflows" / "page.yml").read_text(encoding="utf-8")
     assert "if: ${{ !github.event.repository.private }}" in workflow
     assert f"SITE_URL: {SITE}" in workflow
     assert "pip install" not in workflow
@@ -85,9 +101,9 @@ def test_mientras_el_repo_sea_privado_no_se_publica_nada():
 
 def test_github_prueba_con_las_mismas_versiones():
     def pins(name: str) -> dict[str, str]:
-        lines = (PROJECT / name).read_text(encoding="utf-8").splitlines()
+        lines = (ROOT / name).read_text(encoding="utf-8").splitlines()
         return dict(re.match(r"([\w-]+)==([^\s+]+)", x).groups() for x in lines if "==" in x[:25])
 
     ci, local = pins("requirements-ci.txt"), pins("requirements.txt")
     assert ci == local and "torch" in ci
-    assert "+cpu" in (PROJECT / "requirements-ci.txt").read_text(encoding="utf-8")
+    assert "+cpu" in (ROOT / "requirements-ci.txt").read_text(encoding="utf-8")

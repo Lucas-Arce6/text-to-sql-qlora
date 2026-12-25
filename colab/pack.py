@@ -4,7 +4,7 @@
 
 Deja dos archivos en `runs/p05/colab/`: el cuaderno (`train_8b.ipynb`) y el paquete
 (`text-to-sql-qlora-HUELLA.zip`), con el código, los exámenes y los ejercicios. Va en un .zip porque el
-repo es privado: Colab no lo puede bajar solo. La huella cambia con el contenido, y el cuaderno pide esa:
+repo era privado cuando se dio el curso y porque lleva los ejercicios ya elegidos. La huella cambia con el contenido, y el cuaderno pide esa:
 así nunca corre con un paquete viejo que haya quedado en Drive. No usa la GPU.
 """
 
@@ -24,11 +24,13 @@ PAGE = {
     "serve.py",
     "record_exam.py",
     "build_page.py",
+    "pack_adapter.py",
     "requirements-ci.txt",
     "tests/test_p05_app.py",
     "tests/test_p05_serve.py",
     "tests/test_p05_recorded.py",
     "tests/test_p05_page.py",
+    "tests/test_p05_hub.py",
 }
 
 
