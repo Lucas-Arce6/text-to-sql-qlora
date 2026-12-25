@@ -19,7 +19,7 @@ minutos, 3,8 GB en el pico. Programas: `proyectos/p05_sql/train_lora.py`, `answe
 | El curso contra… | Las 200 del oficial | La tienda |
 |---|---|---|
 | el modelo como viene | **+16** (+10 a +22) | +10 (-3 a +22) |
-| el modelo con 3 ejemplos a la vista | **+9** (+4 a +14) | +8 (-5 a +21) |
+| el modelo con 3 ejemplos a la vista | **+9** (+4 a +14,5) | +8 (-5 a +21) |
 
 **Lectura.**
 - **En el examen oficial el curso funcionó**, y rinde más que mostrarle ejemplos. Ni en el peor extremo

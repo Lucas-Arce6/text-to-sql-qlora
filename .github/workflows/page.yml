@@ -1,0 +1,47 @@
+name: page
+
+# Arma la versión fija de la página (build_page.py) y la publica en GitHub Pages en cada push a main.
+# Copia archivos y nada más: no instala librerías ni toca el modelo.
+# Una sola vez, en GitHub: Settings → Pages → Source: "GitHub Actions".
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  SITE_URL: https://lucas-arce6.github.io/text-to-sql-qlora/
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false  # un despliegue a medias no se corta: el siguiente espera
+
+jobs:
+  build:
+    # Mientras el repo sea privado, no publica nada.
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: python build_page.py --site "$SITE_URL" --out build/page
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/page
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

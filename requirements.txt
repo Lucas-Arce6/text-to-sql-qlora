@@ -16,6 +16,11 @@ trl==1.20.0
 datasets==5.2.0
 matplotlib==3.11.2  # la curva
 
+# La página (serve.py)
+fastapi==0.166.0
+uvicorn==0.56.0
+
 # Para desarrollar: tests y formato.
+httpx==0.29.0  # el cliente con que los tests le hablan a la página
 pytest==9.2.0
 ruff==0.17.6

@@ -5,8 +5,8 @@ Cada programa arranca con las de fábrica y se le tocan desde la línea de coman
     python ask.py --set shots=3 sample_rows=0
 
 Hay una caja por tema: `PromptConfig` (qué ve el modelo antes de contestar), `ModelConfig` (cuál es y
-cómo contesta) y `TrainConfig` (cómo es el curso). `with_settings` pone cada `campo=valor` en la caja
-que tiene esa perilla.
+cómo contesta), `TrainConfig` (cómo es el curso) y `AppConfig` (los topes de la página).
+`with_settings` pone cada `campo=valor` en la caja que tiene esa perilla.
 """
 
 from argparse import ArgumentParser
@@ -79,6 +79,19 @@ class TrainConfig:
         _require(self.looks >= 1, "looks", "1 o más", self)
         _require(self.score_sample >= 0, "score_sample", "0 o más", self)
         _require(self.save_every >= 0, "save_every", "0 o más", self)
+
+
+@dataclass(frozen=True)
+class AppConfig:
+    """Los topes de la página."""
+
+    max_question: int = 300  # cuántas letras puede tener una pregunta
+    visitors: int = 4  # cuántos pedidos a la vez, con los que esperan. Al siguiente: "ocupado"
+    shown_rows: int = 20  # cuántas filas del resultado viajan a la página (el total va siempre)
+
+    def __post_init__(self) -> None:
+        for name in ("max_question", "visitors", "shown_rows"):
+            _require(getattr(self, name) >= 1, name, "1 o más", self)
 
 
 def _read(name: str, raw: str, now):

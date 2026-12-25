@@ -3,6 +3,11 @@
 **Work in progress.** Two open LLMs, a small one and a big one, take the same short course (QLoRA) to
 turn English questions into SQL. Same exam before and after, graded by running the queries.
 
+![The page: someone asks the coffee shop database two questions. For each one, the small model writes a query before the course and another one after it, and both get graded. The course fixes the first question and breaks the second](docs/media/live.gif)
+
+*Qwen3-1.7B answering live on an RTX 2060, without and with what it learned in the course. The course fixes
+the first question and breaks the second.*
+
 *[Resumen en español más abajo](#resumen-en-español).*
 
 | Stage | | |
@@ -10,8 +15,8 @@ turn English questions into SQL. Same exam before and after, graded by running t
 | 1 | The exam and the "before": the model as it comes | **done** |
 | 2 | The course: Qwen3-1.7B fine-tuned on an RTX 2060 | **done** |
 | 3 | The same recipe for Qwen3-8B on a free Colab GPU | **done** |
-| 4 | A page to see both answer side by side | next |
-| 5 | Release: adapters, model card and demo | |
+| 4 | A page with the whole exam, before and after, and the small model answering live | **done** |
+| 5 | Release: adapters, model card and demo | next |
 
 ## Before and after
 
@@ -82,8 +87,8 @@ worse at the rest.
 
 ## Run it
 
-Python 3.13 and an NVIDIA GPU with 6 GB (only `train_lora.py`, `answer_exam.py` and
-`ask.py` need it).
+Python 3.13 and an NVIDIA GPU with 6 GB. To look at the page without a GPU, use `python serve.py --recorded`: it
+shows the answers both models gave in the exam.
 
 ```bash
 pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cu132
@@ -95,8 +100,13 @@ python train_lora.py quince-mil --set examples=15000  # the course: about an hou
 python answer_exam.py quince-mil --exam official shop --set adapter=checkpoints/p05/quince-mil
 python grade_exam.py base base-3 quince-mil
 python ask.py --set adapter=checkpoints/p05/quince-mil    # the answer before and after the course
+python serve.py               # the page, with the small model answering live: http://127.0.0.1:8000
 python -m pytest
 ```
+
+The page (`text2sql/app/`) keeps one copy of the model on the GPU, about 2.4 GB, and turns the adapter off and on
+to answer as before and as after the course. `python record_exam.py` grades the answer sheets again and rebuilds
+the exam it shows.
 
 The 8B does not fit in 6 GB, so it studies in [`colab/train_8b.ipynb`](colab/train_8b.ipynb).
 `python colab/pack.py` builds the notebook and the zip it asks for. Colab can close a free session at any
@@ -118,6 +128,6 @@ inglés a SQL. El mismo examen antes y después, corregido corriendo las consult
 en una placa de 6 GB, el chico pasó de 80 a 94 en las preguntas comunes y de 71 a 89 en las difíciles, a
 la altura del grande sin curso. En la base nueva que probamos gana el tamaño: el grande sin curso saca 86
 y el chico con curso, 62. Y al grande el curso no le conviene: lo mejora en el examen público, pero
-mostrarle tres ejemplos rinde casi lo mismo sin entrenar, y más en la base nueva. Está en marcha: sigue la página. El recorrido por el código,
-pieza por pieza, está en los tours de las etapas [1](docs/tour-etapa-1.md), [2](docs/tour-etapa-2.md) y
-[3](docs/tour-etapa-3.md).
+mostrarle tres ejemplos rinde casi lo mismo sin entrenar, y más en la base nueva. Una página muestra las 300 preguntas con sus respuestas de antes y de después, y el chico contesta en vivo.
+Está en marcha: sigue publicarlo. El recorrido por el código, pieza por pieza, está en los tours de las
+etapas [1](docs/tour-etapa-1.md), [2](docs/tour-etapa-2.md), [3](docs/tour-etapa-3.md) y [4](docs/tour-etapa-4.md).

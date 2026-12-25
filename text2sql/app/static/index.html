@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The same SQL exam, before and after fine-tuning</title>
+  <meta name="description" content="Lucas Arce fine-tuned two open language models with QLoRA to turn questions in English into SQL. Compare their answers to 300 exam questions, before and after.">
+  <!-- Con serve.py queda vacío y la página pregunta si hay un modelo atrás. En la publicada no hay:
+       build_page.py pone acá el video del modelo contestando. -->
+  <meta name="video" content="">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' fill='%23fff'/%3E%3Cpath d='M5 18C8 21 10 25 13 29C16 18 22 10 30 5' fill='none' stroke='%230b7a3e' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <!-- Si no hay internet, la página anda igual, con las letras de reemplazo de styles.css. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Besley:wght@400..800&family=Courier+Prime:wght@400;700&family=Reenie+Beanie&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- La tapa de un cuadernillo de examen, el cuadernillo abierto y, abajo, la hoja de respuestas.
+       Los textos con data-t los pone app.js en el idioma elegido; el resto se dibuja con el examen.
+       La tapa tiene que contar sola qué se hizo y quién: es lo único que mira quien pasa rápido. -->
+  <main class="wrap">
+    <header class="cover">
+      <h1 data-t="title">The same SQL exam, before and after fine-tuning</h1>
+      <div>
+        <p id="intro"></p>
+        <nav class="links">
+          <a href="https://github.com/Lucas-Arce6/text-to-sql-qlora" data-t="code">Code on GitHub</a>
+          <a href="#why" data-t="whyLink">Why, and what it still gets wrong</a>
+          <button type="button" id="lang">Español</button>
+        </nav>
+      </div>
+      <div class="form">
+        <div><span data-t="name">Name</span><b id="who"></b></div>
+        <div><span data-t="course">Course</span><b data-t="courseIs">QLoRA fine-tuning</b></div>
+        <div><span data-t="trainer">Trained by</span><b>Lucas Arce</b></div>
+        <div class="grade"><span><span data-t="gradeCommon">Public exam, common</span> <small data-t="outOf100">out of 100</small></span><span class="pen" data-grade="common"></span></div>
+        <div class="grade"><span><span data-t="gradeHard">Public exam, hard</span> <small data-t="outOf100">out of 100</small></span><span class="pen" data-grade="hard"></span></div>
+        <p id="limit"></p>
+      </div>
+    </header>
+
+    <form class="ask" id="ask" hidden>
+      <label><span data-t="askLabel">Ask the coffee shop database a question</span>
+        <input id="question" autocomplete="off" required></label>
+      <button class="go" id="go" data-t="askGo">Ask</button>
+      <div class="try"><span data-t="tryThese">New ones to try:</span> <span id="fresh"></span></div>
+    </form>
+    <p class="said" id="said"></p>
+    <p class="spoken" id="status" role="status"></p>
+
+    <section class="book" id="book" aria-labelledby="asked"></section>
+
+    <section class="exam">
+      <div class="sheet">
+        <h2 data-t="sheet">The whole exam</h2>
+        <div class="tabs" id="tabs" role="group" data-label="parts"></div>
+        <div class="filters" id="filters" role="group" data-label="filters"></div>
+        <div class="omr" id="omr"></div>
+        <p class="total" id="total"></p>
+      </div>
+      <div class="side">
+        <h2 data-t="report">Report card</h2>
+        <div class="scroll" id="report"></div>
+        <h2 data-t="sure">How sure is that?</h2>
+        <div id="luck"></div>
+        <h2 id="picksTitle"></h2>
+        <ul class="picks" id="picks"></ul>
+      </div>
+    </section>
+
+    <section class="why" id="why" aria-labelledby="whyTitle">
+      <h2 id="whyTitle" data-t="why">Questions for Lucas, who trained them</h2>
+      <div id="answers"></div>
+      <p data-t="made"></p>
+    </section>
+  </main>
+  <noscript><p class="wrap">This page needs JavaScript to open the exam.</p></noscript>
+</body>
+</html>
