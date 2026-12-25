@@ -107,7 +107,7 @@ cuánto es suerte y las tablas de la base.
 - [x] Revisión del agente `revisor`, arreglos, `docs/tour-etapa-4.md`, commit.
 
 ### Tarea 6: lista para tener un link (`build_page.py`, `.github/workflows/`)
-Lucas pidió (24/12) menos estudio y más implementación: esto se adelanta de la etapa 5, sin publicar nada.
+Se adelanta de la etapa 5, sin publicar nada.
 
 - [x] Tests que fallan (`tests/test_p05_page.py`): lleva todo lo que la página pide, la vista previa mide
   1200 × 630, no pisa una carpeta con cosas, se arma sin instalar nada y no se publica con el repo privado.
@@ -121,5 +121,5 @@ Lucas pidió (24/12) menos estudio y más implementación: esto se adelanta de l
 - [x] Lo que cambió con el grande: una pregunta más en el porqué (entrenar uno chico o usar uno grande), y
   la comparación contra los 3 ejemplos también en el café, que es donde el curso le resta.
 - [x] README.
-- [ ] Exportar al repo `text-to-sql-qlora`, rama `etapa-4`, y PR: con el OK de Lucas, después del de la etapa 3.
-- [x] Perillas y chequeo: sin hacer, los sacó Lucas.
+- [x] Exportar al repo `text-to-sql-qlora`, rama `etapa-4`, y PR.
+- [x] Merge del PR, con el OK de Lucas.

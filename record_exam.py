@@ -3,8 +3,8 @@
     python record_exam.py
 
 Lee las planillas de `runs/p05/answers/`, las corrige y deja `text2sql/app/static/exam.json`, que es
-lo que muestra la página. No usa la GPU. Hay que correrlo de nuevo cuando un modelo rinde: lo que
-todavía no rindió sale como pendiente.
+lo que muestra la página. No usa la GPU. Las planillas no están en el repo: si falta alguna corta, para no
+pisar el examen publicado con uno a medias.
 """
 
 import argparse
@@ -16,6 +16,7 @@ from text2sql.recorded import Entrant, exam_page
 
 RUNS = Path("runs/p05")
 PAGE = Path(__file__).resolve().parent / "text2sql" / "app" / "static" / "exam.json"
+EXAMS = ("official", "shop")
 ENTRANTS = [
     Entrant("Qwen3-1.7B", "base", "base-3", "quince-mil", place="RTX 2060"),
     Entrant("Qwen3-8B", "grande-base", "grande-base-3", "grande", place="Colab T4"),
@@ -30,6 +31,10 @@ def main(argv: Sequence[str] | None = None) -> None:
         raise SystemExit(
             f"No hay planillas en {args.runs / 'answers'}: primero corré answer_exam.py"
         )
+    names = [name for e in ENTRANTS for name in (e.before, e.shots, e.after)]
+    sheets = [args.runs / "answers" / f"{n}-{exam}.json" for n in names for exam in EXAMS]
+    if missing := [sheet.name for sheet in sheets if not sheet.exists()]:
+        raise SystemExit(f"No toqué {PAGE.name}: faltan las planillas {', '.join(missing)}")
     try:
         page = exam_page(ENTRANTS, args.runs)
     except ValueError as error:

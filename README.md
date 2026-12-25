@@ -1,22 +1,30 @@
 # text-to-sql-qlora
 
-**Work in progress.** Two open LLMs, a small one and a big one, take the same short course (QLoRA) to
-turn English questions into SQL. Same exam before and after, graded by running the queries.
+**A small open LLM (Qwen3-1.7B) fine-tuned on a 6 GB gaming card to turn English questions into SQL. It took
+the same exam before and after, and every answer is graded by running the query.**
+
+By **Lucas Arce** · [LinkedIn](https://www.linkedin.com/in/arce-lucas) ·
+[See the exam](https://lucas-arce6.github.io/text-to-sql-qlora/) ·
+[Model on Hugging Face](https://huggingface.co/Lucas-Arce6/qwen3-1.7b-text-to-sql-qlora) ·
+[Resumen en español](#resumen-en-español)
+
+- **From 151 to 183 right out of 200** on public questions that were not in its course: 64 minutes of QLoRA on an
+  RTX 2060. That matches a model almost five times its size with no training.
+- **On a new database the gain could be luck,** and there size wins. I gave Qwen3-8B the same course too, and
+  for that one it is not worth it: three examples in the prompt do about as well, and better on the new database.
+- **The course also taught it a bad habit.** The page shows the questions it fixed and the ones it broke.
 
 ![The page: someone asks the coffee shop database two questions. For each one, the small model writes a query before the course and another one after it, and both get graded. The course fixes the first question and breaks the second](docs/media/live.gif)
 
 *Qwen3-1.7B answering live on an RTX 2060, without and with what it learned in the course. The course fixes
 the first question and breaks the second.*
 
-*[Resumen en español más abajo](#resumen-en-español).*
+**[▶ Open the whole exam in your browser](https://lucas-arce6.github.io/text-to-sql-qlora/)**: 300 questions with what
+each model answered before and after. Those answers are recorded, because the model needs a GPU. To ask it
+your own questions, [run it](#run-it).
 
-| Stage | | |
-|---|---|---|
-| 1 | The exam and the "before": the model as it comes | **done** |
-| 2 | The course: Qwen3-1.7B fine-tuned on an RTX 2060 | **done** |
-| 3 | The same recipe for Qwen3-8B on a free Colab GPU | **done** |
-| 4 | A page with the whole exam, before and after, and the small model answering live | **done** |
-| 5 | Release: adapters, model card and demo | next |
+PyTorch · Transformers, PEFT, TRL and bitsandbytes (QLoRA in fp16) · FastAPI · SQLite · GitHub Actions ·
+plain JavaScript.
 
 ## Before and after
 
@@ -87,26 +95,31 @@ worse at the rest.
 
 ## Run it
 
-Python 3.13 and an NVIDIA GPU with 6 GB. To look at the page without a GPU, use `python serve.py --recorded`: it
-shows the answers both models gave in the exam.
+Python 3.13 and an NVIDIA GPU with 6 GB. Without a GPU, `python serve.py --recorded` opens the page with the
+answers both models gave in the exam.
 
 ```bash
 pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cu132
+hf download Lucas-Arce6/qwen3-1.7b-text-to-sql-qlora --local-dir checkpoints/p05/quince-mil    # 67 MB
+python serve.py               # the page, with the model answering live: http://127.0.0.1:8000
+```
+
+The first time, it downloads Qwen3-1.7B (3.8 GB). To do the whole thing yourself, exam and course included:
+
+```bash
 python get_data.py                                    # 33 MB; writes data/p05/
-python ask.py "How many customers live in Paris?"     # downloads Qwen3-1.7B (3.8 GB) the first time
 python answer_exam.py base --exam official shop
 python answer_exam.py base-3 --exam official shop --set shots=3
-python train_lora.py quince-mil --set examples=15000  # the course: about an hour
-python answer_exam.py quince-mil --exam official shop --set adapter=checkpoints/p05/quince-mil
-python grade_exam.py base base-3 quince-mil
-python ask.py --set adapter=checkpoints/p05/quince-mil    # the answer before and after the course
-python serve.py               # the page, with the small model answering live: http://127.0.0.1:8000
+python train_lora.py my-course --set examples=15000   # the course: about an hour
+python answer_exam.py my-course --exam official shop --set adapter=checkpoints/p05/my-course
+python grade_exam.py base base-3 my-course
+python ask.py --set adapter=checkpoints/p05/my-course     # ask it anything, before and after
 python -m pytest
 ```
 
 The page (`text2sql/app/`) keeps one copy of the model on the GPU, about 2.4 GB, and turns the adapter off and on
-to answer as before and as after the course. `python record_exam.py` grades the answer sheets again and rebuilds
-the exam it shows.
+to answer as before and as after the course. The exam it shows is `exam.json`,
+which `record_exam.py` built by grading the answer sheets of both models.
 
 The 8B does not fit in 6 GB, so it studies in [`colab/train_8b.ipynb`](colab/train_8b.ipynb).
 `python colab/pack.py` builds the notebook and the zip it asks for. Colab can close a free session at any
@@ -118,8 +131,9 @@ It happened here: the session was cut at step 709 of 938 and the course went on 
 [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B) and
 [Qwen3-8B](https://huggingface.co/Qwen/Qwen3-8B) (Apache 2.0) ·
 [gretelai/synthetic_text_to_sql](https://huggingface.co/datasets/gretelai/synthetic_text_to_sql)
-(Apache 2.0). The code is [MIT](LICENSE). Built with [Claude Code](https://claude.com/claude-code):
-I direct, review the results and decide; Claude writes the code.
+(Apache 2.0). The code is [MIT](LICENSE), and the adapter is Apache 2.0, like the model it goes on.
+Built with [Claude Code](https://claude.com/claude-code): I direct, review the results and decide; Claude
+writes the code.
 
 ## Resumen en español
 
@@ -128,6 +142,10 @@ inglés a SQL. El mismo examen antes y después, corregido corriendo las consult
 en una placa de 6 GB, el chico pasó de 80 a 94 en las preguntas comunes y de 71 a 89 en las difíciles, a
 la altura del grande sin curso. En la base nueva que probamos gana el tamaño: el grande sin curso saca 86
 y el chico con curso, 62. Y al grande el curso no le conviene: lo mejora en el examen público, pero
-mostrarle tres ejemplos rinde casi lo mismo sin entrenar, y más en la base nueva. Una página muestra las 300 preguntas con sus respuestas de antes y de después, y el chico contesta en vivo.
-Está en marcha: sigue publicarlo. El recorrido por el código, pieza por pieza, está en los tours de las
-etapas [1](docs/tour-etapa-1.md), [2](docs/tour-etapa-2.md), [3](docs/tour-etapa-3.md) y [4](docs/tour-etapa-4.md).
+mostrarle tres ejemplos rinde casi lo mismo sin entrenar, y más en la base nueva.
+
+[Una página](https://lucas-arce6.github.io/text-to-sql-qlora/) muestra las 300 preguntas con sus respuestas de antes y
+de después, y tiene botón a castellano. El modelo ajustado está en
+[Hugging Face](https://huggingface.co/Lucas-Arce6/qwen3-1.7b-text-to-sql-qlora); con una placa de 6 GB, `serve.py` lo pone a
+contestar en vivo. El recorrido por el código, pieza por pieza, está en los tours de las etapas
+[1](docs/tour-etapa-1.md), [2](docs/tour-etapa-2.md), [3](docs/tour-etapa-3.md) y [4](docs/tour-etapa-4.md).

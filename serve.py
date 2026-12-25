@@ -41,8 +41,8 @@ def load_student(config: ModelConfig, prompt: PromptConfig) -> Student:
     """El modelo con sus post-its. Si no están, avisa antes de cargar nada."""
     if not (Path(config.adapter) / "adapter_config.json").exists():
         raise SystemExit(
-            f"En {config.adapter} no hay post-its: primero corré train_lora.py, o abrí la página "
-            "solo con el examen: --recorded"
+            f"En {config.adapter} no hay post-its: bajalos (en el README está cómo), corré "
+            "train_lora.py, o abrí la página solo con el examen: --recorded"
         )
     print(f"Cargando {config.name}...", flush=True)
     try:

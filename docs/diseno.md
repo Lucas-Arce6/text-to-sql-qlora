@@ -11,12 +11,12 @@ Lucas aprueba o cambia con este documento.
 ## Para qué
 En el Proyecto 4 criamos un modelo desde cero. Acá tomamos uno que ya terminó la escuela (leyó
 medio internet) y le damos un curso corto de un oficio. Dos objetivos, como siempre:
-1. Que Lucas entienda a nivel "buen mecánico" cómo se ajusta un LLM: qué es un modelo ya
+1. Entender a nivel "buen mecánico" cómo se ajusta un LLM: qué es un modelo ya
    entrenado, qué cambia el curso y qué no, cómo entra en 6 GB, cómo se sabe si sirvió y qué tocar
    si no aprende, si memoriza o si se queda sin memoria.
-2. Que quede como ejemplo real para empleadores: QLoRA con las librerías que usa la industria, un
-   examen propio que corre las consultas de verdad, y la respuesta con números a la pregunta de
-   entrevista "¿por qué ajustarlo, si alcanzaba con pedírselo mejor?".
+2. Hacerlo como se hace en la industria: QLoRA con sus librerías, un examen propio que corre las
+   consultas de verdad, y una respuesta con números a "¿por qué ajustarlo, si alcanzaba con pedírselo
+   mejor?".
 
 **La foto del proyecto: el examen corregido, antes y después.** Una pregunta, dos respuestas y el
 resultado de correr cada una (el ejemplo es ilustrativo, no una medición):
@@ -62,7 +62,6 @@ después" de la página usa un solo modelo en memoria.
 - Decir "aprendió SQL" si solo aprendió la forma de escribir de los ejemplos. Por eso hay un
   segundo examen, escrito por nosotros.
 - Presentar respuestas grabadas como si fueran en vivo.
-- Que parezca "IA genérica" o que Lucas no sepa qué tocar cuando algo anda mal.
 
 ## Lo que ya averigüé (22/12)
 - **Los ejemplos:** `gretelai/synthetic_text_to_sql` (Apache 2.0, 34 MB): 100.000 para estudiar y
@@ -218,11 +217,10 @@ la comparación sigue siendo dentro de la misma familia. Se le avisa a Lucas.
 3. **El grande en Colab:** Qwen3-8B antes y después, y la tabla completa.
 4. **La página del antes y después:** FastAPI, la tienda y el examen corregido.
 5. **Publicarlo:** repo público, README en inglés con resumen en castellano, los post-its del modelo
-   con su ficha en Hugging Face, demo, GIF, post de LinkedIn y práctica de entrevista. Nada sin el OK
-   de Lucas.
+   con su ficha en Hugging Face, demo y GIF. Nada sin el OK de Lucas.
 
 El proyecto vale aunque la mejora sea chica: una medición honesta que dice "acá no convenía ajustar"
-también se muestra y se defiende en una entrevista.
+también sirve.
 
 ## Dirección visual (decisión de Claude; Lucas ve maquetas antes de la etapa 4)
 **"El examen corregido":** dos hojas de examen lado a lado, letra de máquina para las consultas, y
