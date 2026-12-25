@@ -30,14 +30,15 @@ does the query return what was asked? (In parentheses, the strict score.)
 *Common* and *Hard* come from the same public dataset as the course. The coffee shop is a database
 unlike the ones they studied.
 
-- **The course lifts the small model to the level of the big one, on familiar work.** +16 points over
-  the 200 public questions (95% range +10 to +22): 183 right, against 182 for the 8B with examples.
-- **On a new database, size wins.** The 8B without any training scores 86 in the coffee shop. The
+- **The course lifts the small model to the level of the untrained big one, on familiar work.** +16
+  points over the 200 public questions (95% range +10 to +22): 183 right, against 175 for the 8B as it
+  comes and 182 with examples. Same dataset as the course, but no question or table is repeated.
+- **On the new database we tried, size wins.** The 8B without any training scores 86 in the coffee shop. The
   trained 1.7B scores 62, and its own gain there (+10, range -3 to +22) is not proven.
-- **For the 8B the course is not worth it.** Three examples in the prompt do about as well on the public
-  exam (the course adds +3.5, range -1 to +8) and better in the coffee shop (the course is 9 points
-  lower, range -16 to -2).
-- **Both picked up a bad habit from the dataset.** When a practice question has several tables, the
+- **For the 8B the course is not worth it.** It does improve the public exam (+7, range +2.5 to +11.5),
+  but three examples in the prompt do about as well with no training (the course adds +3.5 to that, range
+  -1 to +8), and better in the coffee shop (the course is 9 points lower, range -16 to -2).
+- **Both picked up a bad habit, probably from the dataset.** When a practice question has several tables, the
   solution uses all of them 89% of the time. In the 65 shop questions that need a single table, using
   one that was not needed went from 10 to 19 in the small model and from 1 to 7 in the big one.
 
@@ -47,8 +48,9 @@ taken once. Full results, in Spanish: [the small model](docs/experiments/p05_des
 
 ![Learning curves: 15,000 questions once, and 500 questions ten times](docs/learning-curves.png)
 
-These are the small model's. On the left, the course that was used: both errors fall together. On the right, only 500 questions
-studied ten times: it learns those answers by heart and gets worse at the rest.
+The curves and the knobs are the small model's. On the left, the course that was used: both errors fall
+together. On the right, only 500 questions studied ten times: it learns those answers by heart and gets
+worse at the rest.
 
 | Knob (one at a time, from 5,000 questions, rank 16, lr 2e-4) | Rehearsal error | Rehearsal score |
 |---|---|---|
@@ -114,8 +116,8 @@ I direct, review the results and decide; Claude writes the code.
 Dos modelos abiertos, uno chico y uno grande, hacen el mismo curso corto (QLoRA) para pasar preguntas en
 inglés a SQL. El mismo examen antes y después, corregido corriendo las consultas. Con una hora de curso
 en una placa de 6 GB, el chico pasó de 80 a 94 en las preguntas comunes y de 71 a 89 en las difíciles, a
-la altura del grande. En una base distinta a las que estudió gana el tamaño: el grande sin curso saca 86
-y el chico con curso, 62. Y al grande el curso no le conviene: mostrarle tres ejemplos rinde parecido en
-el examen público y mejor en la base nueva. Está en marcha: sigue la página. El recorrido por el código,
+la altura del grande sin curso. En la base nueva que probamos gana el tamaño: el grande sin curso saca 86
+y el chico con curso, 62. Y al grande el curso no le conviene: lo mejora en el examen público, pero
+mostrarle tres ejemplos rinde casi lo mismo sin entrenar, y más en la base nueva. Está en marcha: sigue la página. El recorrido por el código,
 pieza por pieza, está en los tours de las etapas [1](docs/tour-etapa-1.md), [2](docs/tour-etapa-2.md) y
 [3](docs/tour-etapa-3.md).

@@ -31,6 +31,11 @@ def test_los_numeros_separados_en_miles_se_escriben_de_corrido():
     )
 
 
+@pytest.mark.parametrize("name", ["`q 1_000`", "`2020_2021`", "[q 1_000]", '"q 1_000"'])
+def test_un_nombre_con_numeros_adentro_no_se_toca(name):
+    assert plain_numbers(f"CREATE TABLE {name} (n INT)") == f"CREATE TABLE {name} (n INT)"
+
+
 def test_una_base_con_numeros_separados_en_miles_se_arma_en_cualquier_sqlite():
     con = build_database("CREATE TABLE t (n INT, s TEXT); INSERT INTO t VALUES (3_000, 'a 1_0')")
     assert run_query(con, "SELECT * FROM t").rows == [(3000, "a 1_0")]

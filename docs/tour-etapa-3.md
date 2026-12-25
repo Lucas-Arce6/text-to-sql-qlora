@@ -13,17 +13,21 @@ dice cuánto vale el tamaño.
 | | Comunes | Difíciles | Tienda |
 |---|---|---|---|
 | Chico, antes → después del curso | 80 → 94 | 71 → 89 | 52 → 62 |
+| Chico, sin curso y con 3 casos a la vista | 86 | 79 | 54 |
 | Grande, antes → después del curso | 91 → 96 | 84 → 93 | 86 → 82 |
 | Grande, sin curso y con 3 casos a la vista | 92 | 90 | 91 |
 
-- **El curso le sirve al chico:** en lo que estudió, queda a la altura del grande.
-- **En una base nueva gana el tamaño:** 86 sin estudiar nada, contra 62 del chico con el curso hecho.
-- **Al grande no le conviene:** mostrarle 3 casos en el pedido rinde parecido o mejor, sin entrenar nada.
+- **El curso le sirve al chico:** en preguntas del estilo del libro, ninguna repetida, queda a la altura
+  del grande sin curso.
+- **En la base nueva que probamos gana el tamaño:** 86 sin estudiar nada, contra 62 del chico con el
+  curso hecho.
+- **Al grande no le conviene:** el curso lo mejora en el oficial, pero mostrarle 3 casos en el pedido
+  rinde parecido o mejor, sin entrenar nada.
 
 La cuenta de la suerte y los errores leídos uno por uno están en `p05_grande.md`, con los experimentos.
 
 ## 1. La placa prestada (Google Colab, `colab/train_8b.ipynb`)
-- **Qué hace:** el grande ocupa 6,1 GB quieto y 7,5 GB estudiando: en tu placa de 6 no entra. Google
+- **Qué hace:** el grande ocupa 6,1 GB quieto y 7,9 GB estudiando: en tu placa de 6 no entra. Google
   presta gratis una de 15 GB. El cuaderno es la lista de tareas para esa máquina: conectar Drive,
   instalar, correr los tests, tomar el examen de antes, dar el curso, tomar el de después y devolver la
   placa. Es un taller alquilado por hora: llevás tus herramientas, trabajás y te llevás la pieza.

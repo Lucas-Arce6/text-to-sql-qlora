@@ -20,10 +20,11 @@ _ALLOWED = {
 }
 _FORBIDDEN_FUNCTIONS = {"load_extension"}
 _CHECK_EVERY = 1_000  # cada cuántos pasitos de SQLite se mira el reloj
-# Un número separado en miles, 31_191_000. Los textos y los comentarios se reconocen antes, enteros,
-# para no tocar lo que tengan adentro.
+# Un número separado en miles, 31_191_000. Los textos, los nombres y los comentarios se reconocen
+# antes, enteros, para no tocar lo que tengan adentro.
 _SPLIT_NUMBER = re.compile(
-    r"""'(?:[^']|'')*' | "[^"]*" | --[^\n]* | /\*.*?\*/ | (?P<number>\b\d+(?:_\d+)+)""",
+    r"""'(?:[^']|'')*' | "[^"]*" | `[^`]*` | \[[^\]]*\] | --[^\n]* | /\*.*?\*/
+    | (?P<number>\b\d+(?:_\d+)+)""",
     re.DOTALL | re.VERBOSE,
 )
 

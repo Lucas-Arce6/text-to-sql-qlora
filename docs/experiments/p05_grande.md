@@ -27,12 +27,12 @@ quedaron en Drive, y las respuestas en `runs/p05/answers/`.
 | El grande con curso contra el chico con curso | +3 (-0,5 a +6,5) | **+20** (+10 a +30) |
 
 **Lectura.**
-- **Al chico el curso lo pone a la altura del grande, en lo que estudió.** En el oficial acierta 183 de
-  200, y el grande con 3 casos a la vista, 182.
-- **En una base nueva gana el tamaño.** El grande sin estudiar nada saca 86 en la tienda. El chico, con
+- **Al chico el curso lo pone a la altura del grande sin curso, en preguntas del estilo del libro**
+  (ninguna repetida). En el oficial acierta 183 de 200. El grande, 175 como viene y 182 con 3 casos.
+- **En la base nueva que probamos gana el tamaño.** El grande sin estudiar nada saca 86 en la tienda. El chico, con
   el curso hecho, 62.
-- **Al grande el curso no le conviene.** Sube en el oficial, pero mostrarle 3 casos rinde casi lo mismo,
-  no cuesta 4 horas de placa y en la tienda saca más. Contra "tal como viene" la baja de la tienda puede
+- **Al grande el curso no le conviene.** En el oficial lo mejora de verdad, pero mostrarle 3 casos rinde
+  casi lo mismo, no cuesta 4 horas de placa y en la tienda saca más. Contra "tal como viene" la baja de la tienda puede
   ser suerte; contra los 3 casos, no.
 
 Los nombres, los exámenes, la receta y las seis filas de la tabla se decidieron antes de rendir, y cada
@@ -53,8 +53,8 @@ El curso le arregló 7 preguntas de la tienda y le rompió 11. Leyendo las 11 ro
 - **Va a buscar tablas que no hacen falta.** "How much does the Hand Grinder cost?" era leer un precio.
   Ahora cruza tres tablas y suma todo lo vendido de ese producto.
 - **Se olvida del mes en SQLite.** En dos preguntas por mes pasó de `strftime` a `DATE_TRUNC`, que es de
-  otras bases de datos y en esta no existe. Es lo mismo que le pasó al chico, y por lo mismo: el libro
-  casi no la usa.
+  otras bases de datos y en esta no existe. El chico también perdió las preguntas por mes, escribiendo
+  otras cosas. Lo más probable es que venga del libro, que casi no usa `strftime`.
 - **Lee con menos cuidado.** Pide contar y suma, o se saltea "coffee beans".
 
 El chico tenía mucho para aprender y el libro le dio más de lo que le sacó. El grande ya sabía casi todo,
@@ -69,8 +69,8 @@ nota: explica, no demuestra.
 | Error en el simulacro | 0,904 | 0,170 | 0,165 | 0,159 | 0,151 | 0,150 |
 
 Casi todo lo aprende en los primeros 3.000. El simulacro no llega a subir: no memorizó. Termina mejor que
-el chico (0,150 contra 0,173), y aun así baja en la tienda, porque **el simulacro sale del mismo libro**.
-Por eso hizo falta un examen de otro lado.
+el chico (0,150 contra 0,173), y nada de esto avisa de lo que pasó en la tienda: **el simulacro sale del
+mismo libro**. Por eso hizo falta un examen de otro lado.
 
 ## Qué no se hace con esto
 No se cambia la receta ni el libro para volver a rendir la misma tienda: sería estudiar con el examen.
