@@ -5,6 +5,7 @@ archivo: podés pedir que te lean algo, pero no pasás del otro lado, no te llev
 demasiado, te cortan. Una sola consulta, solo de lectura, con tope de tiempo, de filas y de tamaño.
 """
 
+import re
 import sqlite3
 import time
 from dataclasses import dataclass
@@ -19,6 +20,13 @@ _ALLOWED = {
 }
 _FORBIDDEN_FUNCTIONS = {"load_extension"}
 _CHECK_EVERY = 1_000  # cada cuántos pasitos de SQLite se mira el reloj
+# Un número separado en miles, 31_191_000. Los textos, los nombres y los comentarios se reconocen
+# antes, enteros, para no tocar lo que tengan adentro.
+_SPLIT_NUMBER = re.compile(
+    r"""'(?:[^']|'')*' | "[^"]*" | `[^`]*` | \[[^\]]*\] | --[^\n]* | /\*.*?\*/
+    | (?P<number>\b\d+(?:_\d+)+)""",
+    re.DOTALL | re.VERBOSE,
+)
 
 
 @dataclass(frozen=True)
@@ -61,6 +69,18 @@ def _only_reading(action, arg1, arg2, *_):
     return sqlite3.SQLITE_OK
 
 
+def plain_numbers(script: str) -> str:
+    """El mismo script con los números de corrido: 31_191_000 pasa a 31191000.
+
+    SQLite entiende los separados recién desde la 3.46, y Colab trae una anterior: sin esto, un
+    ejercicio del estudio se puede armar en una compu y en la otra no.
+    """
+    return _SPLIT_NUMBER.sub(
+        lambda m: m[0].replace("_", "") if m["number"] else m[0],
+        script,
+    )
+
+
 def build_database(script: str, limits: Limits = Limits()) -> sqlite3.Connection:
     """Arma en memoria la base que describe `script` (sus CREATE TABLE e INSERT)."""
     con = sqlite3.connect(":memory:", isolation_level=None)
@@ -68,7 +88,7 @@ def build_database(script: str, limits: Limits = Limits()) -> sqlite3.Connection
     con.setlimit(sqlite3.SQLITE_LIMIT_ATTACHED, 0)  # nunca otra base, ni un archivo
     con.set_progress_handler(_too_late(time.monotonic() + limits.seconds), _CHECK_EVERY)
     try:
-        con.executescript(script)
+        con.executescript(plain_numbers(script))
     except sqlite3.Error as error:
         con.close()
         raise QueryError("sqlite", f"la base no se pudo armar: {error}") from error

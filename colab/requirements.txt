@@ -1,0 +1,9 @@
+# Lo que hay que sumarle a Colab: las mismas versiones con las que se midió el modelo chico. PyTorch no
+# está a propósito: Colab ya lo trae, y cambiarlo serían varios GB de descarga por sesión.
+transformers==5.27.1
+accelerate==1.16.0
+bitsandbytes==0.51.0
+peft==0.22.0
+trl==1.20.0
+datasets==5.2.0
+pyarrow==26.0.1  # la pide datasets; la de Colab es más vieja
