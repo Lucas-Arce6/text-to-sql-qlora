@@ -67,6 +67,17 @@ def test_el_paquete_trae_lo_justo(package):
     assert not [n for n in names if re.search(r"^(docs|runs|checkpoints)/|cache|exam_pool", n)]
 
 
+def test_la_pagina_no_viaja(package):
+    """Allá no está FastAPI: un solo archivo que la pida haría fallar los tests del cuaderno."""
+    box = zipfile.ZipFile(package)
+    programs = [name for name in box.namelist() if name.endswith(".py")]
+    asks = re.compile(
+        r"^\s*(from|import) (fastapi|uvicorn|serve|record_exam|build_page|text2sql\.app)",
+        re.MULTILINE,
+    )
+    assert [n for n in programs if asks.search(box.read(n).decode("utf-8"))] == []
+
+
 def test_cada_version_del_codigo_tiene_su_paquete_y_el_cuaderno_pide_ese(package, tmp_path):
     """Si no, después de un arreglo el cuaderno seguiría usando el paquete viejo que quedó en Drive."""
     copy = package.with_name("train_8b.ipynb")

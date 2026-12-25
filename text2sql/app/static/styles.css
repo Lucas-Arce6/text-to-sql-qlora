@@ -1,0 +1,219 @@
+/* "El examen corregido": un cuadernillo de examen de tapa celeste, abierto en dos hojas rayadas.
+
+   - Letra de máquina (Courier Prime): lo que escribió el modelo y lo que devolvió la base.
+   - Birome roja y verde (Reenie Beanie): la corrección, siempre con ✓ o ✗ además del color.
+   - Birome azul: las notas.
+   - Abajo, la hoja de respuestas: una fila por pregunta, un óvalo por cada vez que la rindió. */
+
+:root {
+  color-scheme: light;
+  --cover: #8fb4dc;
+  --rule: #b9cfe8;
+  --spot: #24598f;
+  --tint: #e8f0fa;
+  --ink: #15171c;
+  --red: #c8102e;
+  --green: #0b7a3e;
+  --blue-pen: #1d2f8f;
+  --h: 30px; /* el renglón */
+  --serif: Besley, Georgia, serif;
+  --type: "Courier Prime", "Courier New", monospace;
+  --pen: "Reenie Beanie", "Segoe Print", "Ink Free", cursive;
+}
+
+* { box-sizing: border-box; min-width: 0; }
+/* Sin esto, el `display` de una clase le gana al atributo `hidden`. */
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: var(--ink); background: var(--cover); font: 16px/1.5 var(--serif); overflow-x: clip; }
+h1, h2, h3, p, ul { margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid #1a3fc4; outline-offset: 2px; }
+table { border-collapse: collapse; }
+th { text-align: start; font-weight: inherit; }
+pre { margin: 0; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.wrap { max-width: 1240px; margin: auto; padding: 0 max(16px, 3vw) 64px; }
+.scroll { overflow-x: auto; }
+.pen { font-family: var(--pen); line-height: 1; letter-spacing: .01em; }
+.ok { color: var(--green); }
+.no { color: var(--red); }
+
+/* --- La birome ----------------------------------------------------------------------------- */
+.mark {
+  flex: none; display: inline-block; width: 1em; height: 1em; overflow: visible;
+  fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round;
+}
+.ring { position: relative; white-space: nowrap; }
+.ring::after {
+  content: ""; position: absolute; inset: -.28em -.45em -.2em; pointer-events: none;
+  border: 2.5px solid var(--red); border-radius: 58% 42% 52% 48% / 54% 60% 40% 46%; transform: rotate(-2deg);
+}
+.under { text-decoration: underline wavy var(--red) 2px; text-underline-offset: 4px; }
+
+/* --- La tapa --------------------------------------------------------------------------------- */
+.cover { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px 56px; align-items: start; padding-block: 36px 24px; }
+.cover h1 { grid-column: 1 / -1; }
+h1 { font-size: clamp(34px, 4.6vw, 56px); line-height: 1.04; font-weight: 750; letter-spacing: -.015em; text-wrap: balance; }
+.cover p { max-width: 58ch; }
+.links { display: flex; flex-wrap: wrap; gap: 0 26px; margin-top: 10px; }
+.links > * { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; text-decoration: underline 1px; text-underline-offset: 4px; }
+.form { display: grid; gap: 8px; }
+.form div { display: flex; align-items: baseline; gap: 10px; border-bottom: 1.5px solid var(--ink); font-size: 15px; }
+.form b { margin-inline-start: auto; font: 400 17px var(--type); }
+.form select { height: 32px; border: 1.5px solid var(--ink); border-radius: 0; background: #fff; }
+.form .grade { align-items: end; }
+.form small { display: block; font-size: 14px; }
+.form p { margin-top: 6px; font-size: 15px; }
+.form .pen { flex: none; margin: 0 0 -4px auto; font-size: 54px; color: var(--blue-pen); white-space: nowrap; }
+
+/* --- Preguntar -------------------------------------------------------------------------------- */
+.ask { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: end; }
+.ask label { flex: 1 1 320px; font-size: 15px; }
+.ask input { display: block; width: 100%; height: 50px; margin-top: 4px; padding: 0 14px; border: 1.5px solid var(--ink); border-radius: 0; background: #fff; font: 17px var(--type); }
+.go { height: 50px; padding: 0 24px; border: 0; background: var(--ink); color: #fff; font-weight: 600; }
+.go:disabled { background: #4a5160; cursor: progress; }
+.try { flex-basis: 100%; font-size: 15px; }
+.try button, .picks button, .why button { min-height: 44px; padding: 0; border: 0; background: none; text-align: start; text-decoration: underline 1px; text-underline-offset: 4px; }
+.try button { margin-inline-end: 22px; }
+.said { min-height: 28px; padding-bottom: 4px; font-size: 15px; }
+.said a { color: inherit; text-underline-offset: 4px; }
+.spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* para el lector de pantalla */
+
+/* --- El cuadernillo abierto ------------------------------------------------------------------- */
+.book {
+  position: relative; display: grid; grid-template-columns: 1fr 1fr; min-height: 420px; background: #fff;
+  box-shadow: 0 2px 0 #5f86b2, 0 5px 0 #fff, 0 7px 0 #5f86b2; scroll-margin-top: 12px;
+}
+.book header { grid-column: 1 / -1; display: flex; gap: 4px 24px; align-items: baseline; padding: 20px 28px 18px; border-bottom: 2px solid var(--ink); }
+.book h2 { flex: 1; font-size: clamp(21px, 2.3vw, 28px); line-height: 1.25; font-weight: 650; text-wrap: balance; overflow-wrap: anywhere; }
+.book h2:focus { outline: none; }
+.book header span { font-size: 15px; }
+.page {
+  position: relative; padding: var(--h) 28px var(--h) 84px; font: 17px / var(--h) var(--type);
+  background: repeating-linear-gradient(#0000 0 calc(var(--h) - 1px), var(--rule) calc(var(--h) - 1px) var(--h));
+}
+.page::before { content: ""; position: absolute; inset: 0 auto 0 66px; border-inline-start: 1px solid #6f9bd0; }
+.page + .page { border-inline-start: 1px solid #7f8ea3; }
+/* Los dos ganchos del cuadernillo. */
+.page + .page::after {
+  content: ""; position: absolute; inset: 0 auto 0 -3px; width: 5px;
+  background: linear-gradient(#8b929c, #8b929c) 0 20% / 5px 46px no-repeat, linear-gradient(#8b929c, #8b929c) 0 80% / 5px 46px no-repeat;
+}
+.page h3 { margin-bottom: var(--h); font: 700 17px / var(--h) var(--type); }
+.page h3 small { font: inherit; font-weight: 400; }
+.page > .mark { position: absolute; left: 12px; top: calc(var(--h) * 1.75); width: 46px; height: 46px; }
+.page pre { min-height: calc(var(--h) * 6); max-height: calc(var(--h) * 14); overflow: auto; }
+.page pre.has { max-height: none; overflow: visible; }
+.returned { margin-top: var(--h); }
+.returned td, .returned th { height: var(--h); padding: 0 18px 0 0; line-height: var(--h); vertical-align: top; }
+.returned td { white-space: nowrap; }
+.returned th { font-weight: 700; }
+.page .pen { margin-top: var(--h); font-size: 31px; line-height: var(--h); transform: rotate(-1.2deg); transform-origin: 0 0; }
+.writing::after { content: ""; display: inline-block; width: .6em; height: 1em; margin-inline-start: 4px; background: var(--ink); vertical-align: -.12em; }
+.key { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: center; padding: 12px 28px; border-top: 2px solid var(--ink); }
+.key p { flex: 1 1 420px; }
+.key code { font: 16px var(--type); overflow-wrap: anywhere; }
+.key nav { display: flex; flex-wrap: wrap; gap: 8px; margin-inline-start: auto; }
+.key button { min-height: 44px; padding: 0 16px; border: 1.5px solid var(--ink); background: #fff; }
+.key button:disabled { color: #5c6370; border-color: #9aa1ad; cursor: default; }
+.tables { grid-column: 1 / -1; border-top: 1px solid var(--rule); }
+.tables summary { min-height: 44px; padding: 10px 28px; cursor: pointer; }
+.tables > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 40px; padding: 4px 28px 24px; }
+.tables h3 { margin-bottom: 4px; font-size: 16px; }
+.tables table { font: 15px / 1.7 var(--type); }
+.tables td, .tables th { padding: 0 16px 0 0; white-space: nowrap; }
+.tables th { font-weight: 700; }
+
+/* --- La hoja de respuestas --------------------------------------------------------------------- */
+.exam { display: grid; grid-template-columns: minmax(0, 620px) minmax(0, 1fr); gap: 32px 56px; align-items: start; margin-top: 44px; }
+.exam h2 { font-size: 24px; line-height: 1.2; font-weight: 700; text-wrap: balance; }
+.sheet { padding: 22px 24px 20px; background: #fff; }
+.tabs, .filters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.tabs { gap: 0 22px; margin-top: 8px; border-bottom: 1.5px solid var(--spot); }
+.tabs button { min-height: 44px; padding: 0; border: 0; border-bottom: 4px solid #0000; background: none; }
+.tabs [aria-pressed=true] { border-color: var(--spot); font-weight: 700; }
+.filters button { min-height: 44px; padding: 0 12px; border: 1.5px solid var(--spot); border-radius: 22px; background: #fff; font-size: 15px; }
+.filters [aria-pressed=true] { background: var(--spot); color: #fff; }
+.filters button:disabled { opacity: .5; cursor: default; }
+/* Las rayas negras del borde son las que usa la máquina que lee estas hojas para no torcerse. */
+.omr {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: 26px repeat(20, 27px); grid-auto-flow: column;
+  column-gap: 10px; margin-top: 16px; padding-inline-start: 26px;
+  background: repeating-linear-gradient(#0000 0 8px, var(--ink) 8px 19px, #0000 19px 27px) 0 26px / 14px 540px no-repeat;
+}
+.omr button, .omr .head { display: grid; grid-template-columns: 25px 1fr 1fr; align-items: center; justify-items: center; }
+.omr .head { font-size: 12px; color: var(--spot); }
+.omr button { padding: 0; border: 0; background: none; font-size: 14px; font-variant-numeric: tabular-nums; }
+.omr .shade { background: var(--tint); }
+.omr i { position: relative; width: 32px; height: 17px; border: 1.3px solid var(--spot); border-radius: 9px; background: #fff; }
+.omr .mark { position: absolute; left: 5px; top: -6px; width: 22px; height: 22px; stroke-width: 4.4; }
+.omr .dim { opacity: .17; }
+.omr [aria-current] { position: relative; z-index: 1; outline: 3px solid var(--ink); outline-offset: -1px; background: #fff; font-weight: 800; }
+.total { display: flex; flex-wrap: wrap; gap: 0 28px; align-items: baseline; margin-top: 12px; padding-inline-start: 26px; }
+.total .pen { font-size: 46px; color: var(--blue-pen); }
+
+/* --- Al costado: por dónde empezar, las notas y cuánto es suerte ------------------------------- */
+.picks { padding: 0; list-style: none; }
+.picks button { padding-block: 7px; line-height: 1.35; }
+.side h2 { margin-bottom: 8px; }
+.side h2:not(:first-child) { margin-top: 32px; }
+.picks [aria-pressed=true] { font-weight: 700; text-decoration-thickness: 3px; }
+#report table { width: 100%; background: #fff; }
+#report th, #report td { padding: 8px 12px; border-bottom: 1px solid var(--rule); }
+#report thead th { border-bottom: 2px solid var(--ink); font-size: 15px; }
+#report td { font: 36px / 1 var(--pen); color: var(--blue-pen); }
+#report td.wait { font: 16px / 1.5 var(--serif); color: var(--ink); }
+#luck p + p { margin-top: 12px; }
+
+/* --- El porqué: las preguntas, en la misma hoja blanca -------------------------------------------- */
+.why { margin-top: 44px; padding: 24px 28px 20px; background: #fff; scroll-margin-top: 12px; }
+.why h2 { font-size: 24px; line-height: 1.2; font-weight: 700; }
+#answers { columns: 2; column-gap: 56px; margin-top: 20px; }
+#answers article { break-inside: avoid; padding-bottom: 28px; }
+.why h3 { font-size: 18px; line-height: 1.3; font-weight: 650; }
+.why article p { margin-top: 8px; max-width: 62ch; }
+.why > p { margin-top: 0; padding-top: 14px; border-top: 1px solid var(--rule); font-size: 15px; }
+
+/* --- Pantallas chicas --------------------------------------------------------------------------- */
+@media (max-width: 960px) {
+  .exam { grid-template-columns: minmax(0, 1fr); }
+  .page { padding-inline: 58px 14px; font-size: 15px; }
+  .page::before { left: 46px; }
+  .page > .mark { left: 4px; width: 36px; height: 36px; }
+}
+@media (max-width: 760px) {
+  .cover, .tables > div { grid-template-columns: minmax(0, 1fr); }
+  #answers { columns: 1; }
+  .book header, .key { flex-wrap: wrap; padding-inline: 16px; }
+  .book h2 { flex-basis: 100%; }
+  .key nav { margin: 0; }
+  .tables summary, .tables > div { padding-inline: 16px; }
+  .sheet { padding-inline: 14px; }
+  .why { padding-inline: 16px; }
+}
+@media (max-width: 620px) {
+  .form .pen { font-size: 36px; }
+  .book { grid-template-columns: minmax(0, 1fr); }
+  .page { font-size: 16px; }
+  .page pre { min-height: 0; }
+  .page + .page { border-inline-start: 0; border-top: 2px solid var(--ink); }
+  .page + .page::after { display: none; }
+  .omr { column-gap: 3px; padding-inline-start: 12px; background-size: 7px 540px; }
+  .omr button { grid-template-columns: 21px 1fr 1fr; font-size: 13px; }
+  .omr .head { visibility: hidden; }
+  .omr i { width: 18px; height: 18px; }
+  .omr .mark { left: -1px; top: -2px; width: 18px; height: 18px; }
+  .total { padding-inline-start: 0; }
+  #report th, #report td { padding-inline: 7px; font-size: 15px; }
+  #report td { font-size: 31px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fresh > .mark path { stroke-dasharray: 60; animation: draw .28s ease-out .15s backwards; }
+  .fresh > .mark path + path { animation-delay: .35s; }
+  .writing::after { animation: blink 1s steps(2, jump-none) infinite; }
+  @keyframes draw { from { stroke-dashoffset: 60; } }
+  @keyframes blink { to { opacity: 0; } }
+}
