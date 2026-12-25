@@ -4,12 +4,16 @@ El modelo es un manual de casi 2.000 millones de números. Va comprimido a 4 bit
 curso se escribe en post-its pegados arriba (LoRA), que son 17 millones, uno de cada cien. En cada
 paso contesta unos ejercicios, se mira cuánto le erró a la consulta correcta y se corrigen un poquito
 los post-its. El manual queda igual de principio a fin.
+
+En Colab la sesión se puede cortar en cualquier momento, así que el curso guarda la partida cada tanto,
+como un videojuego, y después sigue desde ahí.
 """
 
+import json
 import math
 import time
 from collections.abc import Callable, Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import torch
@@ -23,10 +27,13 @@ from text2sql.data import Example, same_text, tables_of
 from text2sql.model import chat_text
 from text2sql.prompt import build_messages
 
+GAME_NOTE = "watcher.json"  # lo que anota el celador en cada partida
 HIDDEN = -100  # la marca que PyTorch saltea al poner la nota
 # Cuánto de la placa puede usar. Sin tope, Windows le presta memoria común y sigue sin avisar, pero
 # varias veces más lento: es mejor que corte y diga por qué.
 MEMORY_SHARE = 0.88
+GAMES_KEPT = 3  # si la última partida quedó a medio subir, se sigue desde una anterior
+NEWS_MINUTES = 5  # cada cuánto avisa por dónde va
 STUDY_ERROR, REHEARSAL_ERROR = "eval_study_loss", "eval_rehearsal_loss"  # como los llama TRL
 
 
@@ -94,22 +101,111 @@ def check_unseen(study: Iterable[Example], reserved: Iterable[Example]) -> None:
             raise CourseError(f"{e.id} usa una pregunta o una tabla del examen: no se estudia")
 
 
-# --- el curso ------------------------------------------------------------------------------------
-class Watcher(TrainerCallback):
-    """Mira el curso desde afuera: para cada tanto, toma el simulacro y guarda el mejor momento."""
+# --- la partida guardada -------------------------------------------------------------------------
+def read_game(game: Path) -> dict | None:
+    """Lo que anotó el celador al guardar esta partida. None si la partida no está entera.
 
-    def __init__(self, folder: Path, config: TrainConfig, per_epoch: int, score: Callable | None):
+    Drive sube los archivos de a uno y sin orden: si la sesión muere en el medio, puede faltar alguno.
+    Por eso la nota dice qué archivos había y cuánto pesaba cada uno.
+    """
+    try:
+        note = json.loads((game / GAME_NOTE).read_text(encoding="utf-8"))
+        complete = all((game.parent / f).stat().st_size == n for f, n in note["files"].items())
+    except (OSError, ValueError, KeyError):
+        return None
+    return note if complete else None
+
+
+def saved_game(folder: Path) -> Path | None:
+    """La última partida entera de un curso, si hay alguna."""
+    games = sorted(folder.glob("checkpoint-*"), key=lambda p: -int(p.name.split("-")[1]))
+    return next((game for game in games if read_game(game)), None)
+
+
+# --- el curso ------------------------------------------------------------------------------------
+def spoken(minutes: float) -> str:
+    """Un tiempo dicho como lo diría una persona: `3 h 20 min`."""
+    hours, rest = divmod(round(minutes), 60)
+    return f"{hours} h {rest:02} min" if hours else f"{rest} min"
+
+
+class Watcher(TrainerCallback):
+    """Mira el curso desde afuera: para cada tanto, toma el simulacro y guarda el mejor momento.
+
+    Con `game`, sigue desde esa partida: recupera las miradas, el mejor momento y el reloj.
+    """
+
+    def __init__(
+        self,
+        folder: Path,
+        config: TrainConfig,
+        per_epoch: int,
+        score: Callable | None,
+        game: Path | None = None,
+    ):
         self.folder, self.config, self.per_epoch, self.score = folder, config, per_epoch, score
         self.looks: list[Look] = []
         self.best = math.inf
         self.best_step = 0
         self._study = math.nan  # el error en lo estudiado, que se mide justo antes del simulacro
+        self._minutes_before = self._peak_before = 0.0  # lo de las sesiones anteriores
+        if game:
+            note = read_game(game)
+            self.looks = [Look(**look) for look in note["looks"]]
+            self.best, self.best_step = note["best"], note["best_step"]
+            self._minutes_before, self._peak_before = note["minutes"], note["peak_gb"]
         self._start = time.perf_counter()
+        self._first: tuple[int, float] | None = None  # en qué corrección y minuto arrancó hoy
+        self._last_news = self.minutes()
+
+    def minutes(self) -> float:
+        """Cuánto lleva el curso, sumando todas las sesiones."""
+        return self._minutes_before + (time.perf_counter() - self._start) / 60
+
+    def peak_gb(self) -> float:
+        now = torch.cuda.max_memory_allocated() / 1e9 if torch.cuda.is_available() else 0.0
+        return max(self._peak_before, now)
+
+    def on_step_begin(self, args, state, control, **_):
+        if self._first is None:
+            self._first = (state.global_step, self.minutes())
 
     def on_step_end(self, args, state, control, **_):
         every = state.max_steps / self.config.looks
         stops = {round(every * k) for k in range(1, self.config.looks + 1)}
         control.should_evaluate = state.global_step in stops
+        self._tell_news(state.global_step, state.max_steps)
+
+    def _tell_news(self, step: int, last: int) -> None:
+        now = self.minutes()
+        if now - self._last_news < NEWS_MINUTES or step == last:
+            return
+        self._last_news = now
+        first, since = self._first
+        left = (now - since) / (step - first) * (last - step)
+        print(
+            f"  corrección {step} de {last}, {spoken(now)}: falta más o menos {spoken(left)} "
+            f"(pico de {self.peak_gb():.1f} GB)",
+            flush=True,
+        )
+
+    def on_save(self, args, state, control, **_):
+        """El Trainer ya guardó los post-its de este momento, el optimizador y el dado. Acá va lo que
+        sabe el celador, y la lista de lo que tiene que haber para que la partida valga."""
+        game = Path(args.output_dir) / f"checkpoint-{state.global_step}"
+        files = [f for f in (*game.iterdir(), *self.folder.glob("adapter_*")) if f.is_file()]
+        # Si esta partida ya estaba, a medio subir, su nota vieja no cuenta: se escribe de nuevo.
+        files = [f for f in files if f.name != GAME_NOTE]
+        note = {
+            "looks": [asdict(look) for look in self.looks],
+            "best": self.best,
+            "best_step": self.best_step,
+            "minutes": self.minutes(),
+            "peak_gb": self.peak_gb(),
+            "files": {f.relative_to(self.folder).as_posix(): f.stat().st_size for f in files},
+        }
+        (game / GAME_NOTE).write_text(json.dumps(note, indent=1), encoding="utf-8")
+        print(f"  partida guardada en la corrección {state.global_step}", flush=True)
 
     def on_log(self, args, state, control, logs=None, **_):
         for name in ("loss", STUDY_ERROR, REHEARSAL_ERROR):
@@ -126,16 +222,26 @@ class Watcher(TrainerCallback):
         step, rehearsal = state.global_step, metrics[REHEARSAL_ERROR]
         if step > 0 and rehearsal < self.best:
             self.best, self.best_step = rehearsal, step
-            model.save_pretrained(self.folder)
+            self._save_best(model)
         score = self._take_exam(model) if self.score else None
         seen = round((state.epoch or 0) * self.per_epoch)
         self.looks.append(Look(step, seen, self._study, rehearsal, score))
         print(
             f"  {seen:>6} ejercicios: estudio {self._study:.3f}, simulacro {rehearsal:.3f}"
             + (f", nota {score:.0f}" if score is not None else "")
-            + f"  ({(time.perf_counter() - self._start) / 60:.1f} min)",
+            + f"  ({self.minutes():.1f} min)",
             flush=True,
         )
+
+    def _save_best(self, model) -> None:
+        """Los post-its nuevos se escriben al lado y recién enteros reemplazan a los anteriores: si se
+        corta en el medio, los anteriores siguen sanos."""
+        fresh = self.folder / "mejor"
+        fresh.mkdir(parents=True, exist_ok=True)
+        model.save_pretrained(fresh)
+        for file in fresh.iterdir():
+            file.replace(self.folder / file.name)
+        fresh.rmdir()
 
     def _take_exam(self, model) -> float:
         was_training = model.training
@@ -148,7 +254,9 @@ class Watcher(TrainerCallback):
                 torch.cuda.empty_cache()  # lo que usó para contestar vuelve a estar libre
 
 
-def course_arguments(config: TrainConfig, folder: Path, steps: int, gpu: bool) -> SFTConfig:
+def course_arguments(
+    config: TrainConfig, folder: Path, steps: int, gpu: bool, resuming: bool = False
+) -> SFTConfig:
     """Las perillas del curso, dichas en el idioma de TRL."""
     return SFTConfig(
         output_dir=str(folder),
@@ -171,10 +279,13 @@ def course_arguments(config: TrainConfig, folder: Path, steps: int, gpu: bool) -
         max_length=None,  # los largos ya se sacaron, enteros
         pad_to_multiple_of=8,  # TRL rellena hasta 128: acá sería trabajo tirado
         eval_strategy="no",  # las paradas las pide Watcher
-        eval_on_start=True,
+        eval_on_start=not resuming,  # si sigue de una partida, esa mirada ya está
         logging_steps=1,
         logging_nan_inf_filter=False,  # de fábrica esconde los nan, que son justo el síntoma
-        save_strategy="no",  # el mejor momento lo guarda Watcher
+        # Esto guarda la partida, para seguir. El mejor momento, que es el resultado, lo guarda Watcher.
+        save_strategy="steps" if config.save_every else "no",
+        save_steps=config.save_every or 1,
+        save_total_limit=GAMES_KEPT,
         report_to="none",
         disable_tqdm=True,
         seed=config.seed,  # los post-its arrancan al azar y el orden se sortea: siempre igual
@@ -190,22 +301,26 @@ def train(
     folder: Path,
     score: Callable | None = None,
     revision: str | None = None,
+    resume: bool = False,
 ) -> Course:
     """Da el curso y deja en `folder` los post-its del mejor momento según el simulacro.
 
     `study` y `rehearsal` son ejercicios ya en fichas. `score(model)` devuelve la nota corriendo las
     consultas; si está, se toma en cada parada, pero para elegir manda el error del simulacro, que es
     más parejo. `revision` queda anotada en los post-its: solo sirven sobre esa versión del modelo.
+    Con `resume`, si en `folder` hay una partida guardada sigue desde ahí. El resultado es casi el mismo
+    que sin cortes, no idéntico: en una prueba corta, el error del simulacro cambió menos de 0,001.
     """
+    game = saved_game(folder) if resume else None
     gpu = model.device.type == "cuda"
     per_epoch = math.ceil(math.ceil(len(study) / config.batch_size) / config.accumulate)
-    watcher = Watcher(folder, config, len(study), score)
+    watcher = Watcher(folder, config, len(study), score, game)
     if gpu:
         torch.cuda.set_per_process_memory_fraction(MEMORY_SHARE)
         torch.cuda.reset_peak_memory_stats()
     trainer = SFTTrainer(
         model=model,
-        args=course_arguments(config, folder, per_epoch * config.epochs, gpu),
+        args=course_arguments(config, folder, per_epoch * config.epochs, gpu, game is not None),
         train_dataset=Dataset.from_list(list(study)),
         # Las dos medidas se toman igual y sobre la misma cantidad. Si la de lo estudiado baja y la
         # otra sube, está memorizando.
@@ -225,9 +340,8 @@ def train(
         callbacks=[watcher],
     )
     trainer.remove_callback(PrinterCallback)  # un renglón por corrección tapa lo que importa
-    start = time.perf_counter()
     try:
-        trainer.train()
+        trainer.train(resume_from_checkpoint=str(game) if game else None)
     except torch.OutOfMemoryError:
         raise CourseError(
             "no entra en la placa. Bajá batch_size a la mitad y subí accumulate al doble (corrige "
@@ -237,6 +351,6 @@ def train(
     return Course(
         looks=watcher.looks,
         best_step=watcher.best_step,
-        minutes=round((time.perf_counter() - start) / 60, 1),
-        peak_gb=round(torch.cuda.max_memory_allocated() / 1e9, 2) if gpu else 0.0,
+        minutes=round(watcher.minutes(), 1),
+        peak_gb=round(watcher.peak_gb(), 2) if gpu else 0.0,
     )

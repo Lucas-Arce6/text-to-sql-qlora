@@ -4,7 +4,7 @@ import time
 
 import pytest
 
-from text2sql.sandbox import Limits, QueryError, build_database, run_query
+from text2sql.sandbox import Limits, QueryError, build_database, plain_numbers, run_query
 
 SCRIPT = """
 CREATE TABLE cats (id INT, name TEXT, age INT);
@@ -22,6 +22,18 @@ def test_reads_rows_and_column_names(con):
     table = run_query(con, "SELECT name, age AS years FROM cats ORDER BY age;")
     assert table.columns == ("name", "years")
     assert table.rows == [("Mora", 3), ("Ñato", 7)]
+
+
+def test_los_numeros_separados_en_miles_se_escriben_de_corrido():
+    script = "INSERT INTO t_1_0 VALUES (31_191_000, 1_000.5, 'x 1_000', \"y 2_000\"); -- it's 3_000"
+    assert plain_numbers(script) == script.replace("31_191_000", "31191000").replace(
+        "1_000.5", "1000.5"
+    )
+
+
+def test_una_base_con_numeros_separados_en_miles_se_arma_en_cualquier_sqlite():
+    con = build_database("CREATE TABLE t (n INT, s TEXT); INSERT INTO t VALUES (3_000, 'a 1_0')")
+    assert run_query(con, "SELECT * FROM t").rows == [(3000, "a 1_0")]
 
 
 @pytest.mark.parametrize(

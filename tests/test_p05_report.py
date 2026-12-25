@@ -110,6 +110,7 @@ def test_una_planilla_incompleta_o_de_otro_examen_se_rechaza(answers):
 # --- los programas, con un modelo de mentira -----------------------------------------------------
 def test_rendir_y_corregir_de_punta_a_punta(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(answer_exam, "load_exam", lambda name, limit=None: EXAM)
+    monkeypatch.setattr(answer_exam, "PAPERS", {})  # este examen es inventado
     monkeypatch.setattr(grade_exam, "load_exam", lambda name, limit=None: EXAM)
     monkeypatch.setattr(grade_exam, "parts_of", lambda name, exam: PARTS)
     monkeypatch.setattr(answer_exam, "load_model", lambda config: (None, None))

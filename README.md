@@ -1,7 +1,7 @@
 # text-to-sql-qlora
 
-**Work in progress.** A small open LLM takes a short course (QLoRA, on a 6 GB gaming GPU) to turn
-English questions into SQL. Same exam before and after, graded by running the queries.
+**Work in progress.** Two open LLMs, a small one and a big one, take the same short course (QLoRA) to
+turn English questions into SQL. Same exam before and after, graded by running the queries.
 
 *[Resumen en español más abajo](#resumen-en-español).*
 
@@ -9,36 +9,45 @@ English questions into SQL. Same exam before and after, graded by running the qu
 |---|---|---|
 | 1 | The exam and the "before": the model as it comes | **done** |
 | 2 | The course: Qwen3-1.7B fine-tuned on an RTX 2060 | **done** |
-| 3 | The same recipe for Qwen3-8B on a free Colab GPU | next |
-| 4 | A page to see both answer side by side | |
+| 3 | The same recipe for Qwen3-8B on a free Colab GPU | **done** |
+| 4 | A page to see both answer side by side | next |
 | 5 | Release: adapters, model card and demo | |
 
 ## Before and after
 
-Qwen3-1.7B in 4 bits, before and after studying 15,000 solved questions for 64 minutes on an RTX 2060.
-Score out of 100: does the query return what was asked? (In parentheses, the strict score.)
+Two models took the same course (15,000 solved questions, once) and the same exams. Score out of 100:
+does the query return what was asked? (In parentheses, the strict score.)
 
 | | Common | Hard | Coffee shop |
 |---|---|---|---|
-| As it comes | 80 (66) | 71 (65) | 52 (49) |
-| With 3 solved examples in the prompt | 86 (78) | 79 (73) | 54 (52) |
-| **After the course** | **94** (93) | **89** (85) | **62** (61) |
+| **Qwen3-1.7B**, as it comes | 80 (66) | 71 (65) | 52 (49) |
+| with 3 solved examples in the prompt | 86 (78) | 79 (73) | 54 (52) |
+| after the course (64 min, RTX 2060) | **94** (93) | **89** (85) | 62 (61) |
+| **Qwen3-8B**, as it comes | 91 (88) | 84 (82) | 86 (85) |
+| with 3 solved examples in the prompt | 92 (90) | 90 (86) | **91** (90) |
+| after the course (4 h 10 min, free Colab T4) | **96** (95) | **93** (90) | 82 (78) |
 
-- **On the public exam the course works:** +16 points over its 200 questions (95% range +10 to +22), and
-  +9 (+4 to +14) over just showing it examples.
-- **On a database unlike the ones it studied, the gain is not proven.** The coffee shop goes up 10
-  points, but the range is -3 to +22: it fixed 26 questions and broke 16.
-- **It also picked up a bad habit from the dataset.** When a practice question has several tables, the
-  solution uses all of them 89% of the time. So the model got better at questions that need a join (9 to
-  19 right out of 35) and now joins tables it does not need in some that do not (43 of 65, before and
-  after).
+*Common* and *Hard* come from the same public dataset as the course. The coffee shop is a database
+unlike the ones they studied.
+
+- **The course lifts the small model to the level of the big one, on familiar work.** +16 points over
+  the 200 public questions (95% range +10 to +22): 183 right, against 182 for the 8B with examples.
+- **On a new database, size wins.** The 8B without any training scores 86 in the coffee shop. The
+  trained 1.7B scores 62, and its own gain there (+10, range -3 to +22) is not proven.
+- **For the 8B the course is not worth it.** Three examples in the prompt do about as well on the public
+  exam (the course adds +3.5, range -1 to +8) and better in the coffee shop (the course is 9 points
+  lower, range -16 to -2).
+- **Both picked up a bad habit from the dataset.** When a practice question has several tables, the
+  solution uses all of them 89% of the time. In the 65 shop questions that need a single table, using
+  one that was not needed went from 10 to 19 in the small model and from 1 to 7 in the big one.
 
 The recipe was chosen on a separate rehearsal set and committed before the final exams, which were
-taken once. [Full results](docs/experiments/p05_despues.md), in Spanish.
+taken once. Full results, in Spanish: [the small model](docs/experiments/p05_despues.md) and
+[the big one](docs/experiments/p05_grande.md).
 
 ![Learning curves: 15,000 questions once, and 500 questions ten times](docs/learning-curves.png)
 
-On the left, the course that was used: both errors fall together. On the right, only 500 questions
+These are the small model's. On the left, the course that was used: both errors fall together. On the right, only 500 questions
 studied ten times: it learns those answers by heart and gets worse at the rest.
 
 | Knob (one at a time, from 5,000 questions, rank 16, lr 2e-4) | Rehearsal error | Rehearsal score |
@@ -87,18 +96,26 @@ python ask.py --set adapter=checkpoints/p05/quince-mil    # the answer before an
 python -m pytest
 ```
 
+The 8B does not fit in 6 GB, so it studies in [`colab/train_8b.ipynb`](colab/train_8b.ipynb).
+`python colab/pack.py` builds the notebook and the zip it asks for. Colab can close a free session at any
+time, so the course saves its state to Google Drive every 100 steps and *Run all* picks it up from there.
+It happened here: the session was cut at step 709 of 938 and the course went on from 700 a day later.
+
 ## Credits
 
-[Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B) (Apache 2.0) ·
+[Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B) and
+[Qwen3-8B](https://huggingface.co/Qwen/Qwen3-8B) (Apache 2.0) ·
 [gretelai/synthetic_text_to_sql](https://huggingface.co/datasets/gretelai/synthetic_text_to_sql)
 (Apache 2.0). The code is [MIT](LICENSE). Built with [Claude Code](https://claude.com/claude-code):
 I direct, review the results and decide; Claude writes the code.
 
 ## Resumen en español
 
-Un modelo abierto chico hace un curso corto (QLoRA, en una placa de 6 GB) para pasar preguntas en
+Dos modelos abiertos, uno chico y uno grande, hacen el mismo curso corto (QLoRA) para pasar preguntas en
 inglés a SQL. El mismo examen antes y después, corregido corriendo las consultas. Con una hora de curso
-pasó de 80 a 94 en las preguntas comunes y de 71 a 89 en las difíciles. En una base distinta a las que
-estudió subió de 52 a 62, y eso todavía puede ser suerte. Está en marcha: sigue el modelo grande. El
-recorrido por el código, pieza por pieza, está en [docs/tour-etapa-1.md](docs/tour-etapa-1.md) y
-[docs/tour-etapa-2.md](docs/tour-etapa-2.md).
+en una placa de 6 GB, el chico pasó de 80 a 94 en las preguntas comunes y de 71 a 89 en las difíciles, a
+la altura del grande. En una base distinta a las que estudió gana el tamaño: el grande sin curso saca 86
+y el chico con curso, 62. Y al grande el curso no le conviene: mostrarle tres ejemplos rinde parecido en
+el examen público y mejor en la base nueva. Está en marcha: sigue la página. El recorrido por el código,
+pieza por pieza, está en los tours de las etapas [1](docs/tour-etapa-1.md), [2](docs/tour-etapa-2.md) y
+[3](docs/tour-etapa-3.md).

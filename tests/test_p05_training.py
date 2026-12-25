@@ -60,15 +60,19 @@ def test_estudia_con_la_misma_hoja_del_examen_y_solo_se_le_corrige_la_consulta(t
 
 
 def test_con_el_tokenizador_de_verdad():
+    from huggingface_hub import try_to_load_from_cache
     from transformers import AutoTokenizer
 
     config = ModelConfig()
-    try:
-        tokenizer = AutoTokenizer.from_pretrained(
-            config.name, revision=config.revision, local_files_only=True
-        )
-    except OSError:
+    # Se mira el archivo, y no si `from_pretrained` falla: con el modelo bajado a medias no falla,
+    # devuelve un tokenizador vacío. Pasa en Colab, donde otro test baja solo el config.json.
+    if not isinstance(
+        try_to_load_from_cache(config.name, "tokenizer.json", revision=config.revision), str
+    ):
         pytest.skip("el tokenizador de Qwen3 no está en esta compu")
+    tokenizer = AutoTokenizer.from_pretrained(
+        config.name, revision=config.revision, local_files_only=True
+    )
     check_sheet(tokenizer)
     assert tokenizer.eos_token == "<|im_end|>"
 

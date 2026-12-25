@@ -67,6 +67,9 @@ class TrainConfig:
     max_tokens: int = 512  # un ejercicio más largo que esto no se usa
     looks: int = 5  # cuántas veces para a mirar cómo le va en el simulacro
     score_sample: int = 200  # en cada parada, cuántas preguntas contesta de verdad (0: ninguna)
+    # Cada cuántas correcciones guarda la partida, para seguir desde ahí si se corta (0: nunca). En la
+    # compu no hace falta; en Colab, que puede cortar la sesión, sí.
+    save_every: int = 0
     seed: int = 0
 
     def __post_init__(self) -> None:
@@ -75,6 +78,7 @@ class TrainConfig:
         _require(self.lr > 0, "lr", "más de 0", self)
         _require(self.looks >= 1, "looks", "1 o más", self)
         _require(self.score_sample >= 0, "score_sample", "0 o más", self)
+        _require(self.save_every >= 0, "save_every", "0 o más", self)
 
 
 def _read(name: str, raw: str, now):

@@ -42,6 +42,7 @@ def test_un_error_se_explica(pair, message):
         ("lr=0", "más de 0"),
         ("rank=0", "1 o más"),
         ("looks=0", "1 o más"),
+        ("save_every=-1", "0 o más"),
         ("examples=0", "1 o más"),
         ("score_sample=-1", "0 o más"),
     ],
