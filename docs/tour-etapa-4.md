@@ -50,7 +50,7 @@ modelo**, se ve dónde está lo aprendido: en la carpeta de los post-its. Sin el
   las notas del examen público, que son las firmes, y el café aparece como lo que todavía no está probado.
   Después, el cuadernillo con la pregunta abierta, y la hoja de respuestas con las 300 para tocar
   cualquiera. Los filtros resaltan las que el curso arregló y las que rompió. Al final, el porqué: cinco
-  preguntas como las de una entrevista, con sus respuestas. La nota en birome sale de comparar los dos
+  preguntas con sus respuestas. La nota en birome sale de comparar los dos
   resultados: nadie la escribió a mano.
 - **Recibe → devuelve:** `exam.json` y lo que contesta el mostrador → lo que ves.
 - **Perillas:** el botón de idioma, y arriba el nombre del modelo, para ver el examen del chico o el del

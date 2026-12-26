@@ -1,7 +1,7 @@
 # P5 etapa 2: la nota del "después"
 
 Fecha: 2026-12-23. Qwen3-1.7B con un curso de QLoRA en la RTX 2060: 15.000 ejercicios, una pasada, 64
-minutos, 3,8 GB en el pico. Programas: `proyectos/p05_sql/train_lora.py`, `answer_exam.py` y
+minutos, 3,8 GB en el pico. Programas: `train_lora.py`, `answer_exam.py` y
 `grade_exam.py`. Los post-its están en `checkpoints/p05/quince-mil` (67 MB) y las respuestas en
 `runs/p05/answers/`.
 

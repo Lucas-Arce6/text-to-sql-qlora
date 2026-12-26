@@ -17,7 +17,7 @@ grande rinda en Colab y se corrija acá.
 1.16.0, pyarrow 26.0.1, SQLite 3.50.4 (el de Python), pytest 9.2.0, ruff 0.17.6. peft, trl y
 datasets ya están instalados para la etapa 2.
 
-**Spec:** `proyectos/p05_sql/docs/diseno.md`
+**Spec:** `docs/diseno.md`
 
 ## Medido antes del plan (22/12)
 - Todo el conjunto, filtrado en 4 s con 6 procesos: sirven **3.071 de 5.851** del examen (1.487
@@ -32,7 +32,7 @@ datasets ya están instalados para la etapa 2.
   opcionales) al cargar un modelo. Va apagado (`use_kernels=False`): nada de código que no elegimos.
 
 ## Restricciones globales
-- Todo dentro de `proyectos/p05_sql/`; nada importa de otros proyectos.
+- Todo dentro de `text-to-sql-qlora/`; nada importa de otros proyectos.
 - Versiones fijas en `requirements.txt`; modelo y ejemplos fijos por commit: Qwen3-1.7B
   `70d244cc86ccca08cf5af4e1e306ecf908b1ad5e`, gretel `740ab236e64503fba51be1101df7a1be83bf455d`.
 - Los exámenes se cierran (commit) **antes** de que un modelo los conteste. Los ajustes del pedido se
@@ -40,7 +40,7 @@ datasets ya están instalados para la etapa 2.
 - fp16, nunca bf16. Sin azar al contestar (`do_sample=False`), "pensar" apagado.
 - Perillas en dataclasses `ModelConfig` y `PromptConfig`, con `--set campo=valor`.
 - Pilas filtradas en `data/p05/`, respuestas y notas en `runs/p05/` (fuera de git). Exámenes en
-  `proyectos/p05_sql/exams/` (en git). Resumen en `experimentos/p05_antes.md`.
+  `exams/` (en git). Resumen en `docs/experiments/p05_antes.md`.
 - Tests `tests/test_p05_<tema>.py` en CPU, sin internet y sin el modelo; todo el P5 en menos de un
   minuto. El taller entero tiene que seguir pasando.
 - Código en inglés; comentarios y mensajes en castellano. El pedido al modelo y los exámenes, en
@@ -155,7 +155,7 @@ NOMBRE [NOMBRE...]` → la tabla por parte; `paired_margin(a: list[bool], b: lis
   largo dan error; la tabla separa comunes, difíciles y tienda; un archivo a medias se rechaza.
 - [x] Implementar. Mirar el simulacro y dejar fijo el pedido. **Recién ahí** contestar los exámenes,
   con 0 y con 3 casos resueltos.
-- [x] `experimentos/p05_antes.md` con la tabla y los errores típicos. Commit.
+- [x] `docs/experiments/p05_antes.md` con la tabla y los errores típicos. Commit.
 
 ### Tarea 8: cierre
 - [x] Todo el taller en verde, `ruff` limpio, revisión del agente `revisor`, botones en

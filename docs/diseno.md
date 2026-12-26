@@ -51,7 +51,7 @@ después" de la página usa un solo modelo en memoria.
 **No es**
 - Un chatbot: responde una pregunta con una consulta, sin conversación.
 - Un producto para bases de datos ajenas: solo lee, y solo la base de ejemplo.
-- Entrenar desde cero, ni técnicas de alineación (DPO, RLHF): se nombran en la guía de entrevista.
+- Entrenar desde cero, ni técnicas de alineación (DPO, RLHF).
 - Docker para la app: con la GPU en el medio suma problemas y ya está demostrado en el P2 y el P4.
 - Competir en los rankings públicos de SQL (Spider, BIRD): el README los nombra como próximo paso.
 
@@ -100,7 +100,7 @@ después" de la página usa un solo modelo en memoria.
   Hugging Face o publicar la demo se pregunta aparte.
 - **Cuentas:** Colab usa la cuenta de Google de Lucas y corre el cuaderno él. Hugging Face hace
   falta recién en la etapa 5, y la cuenta la crea él.
-- Carpeta autocontenida `proyectos/p05_sql/`, tests `test_p05_<tema>.py` en CPU, sin bajar nada y en
+- Carpeta autocontenida `text-to-sql-qlora/`, tests `test_p05_<tema>.py` en CPU, sin bajar nada y en
   menos de un minuto (con un modelo de mentira que devuelve respuestas fijas). Los que necesitan la
   GPU o el modelo se saltean solos si no están.
 - Todo lo que ve un reclutador en inglés; tours, chequeos y comentarios del código en castellano.
@@ -124,7 +124,7 @@ la comparación sigue siendo dentro de la misma familia. Se le avisa a Lucas.
 
 | Enfoque | A favor | En contra |
 |---|---|---|
-| **TRL + PEFT + bitsandbytes** (elegido) | Es el estándar y lo que nombran los avisos; el lazo a mano ya lo hicimos en el P4 | Más cosas pasan "adentro" de la librería: el tour las abre |
+| **TRL + PEFT + bitsandbytes** (elegido) | Es el estándar; el lazo a mano ya lo hicimos en el P4 | Más cosas pasan "adentro" de la librería: el tour las abre |
 | Unsloth | Más rápido y con menos memoria | Otra capa encima que tapa las piezas; queda como plan B para el 8B en Colab |
 | Lazo a mano | Se ve todo | Repite el P4 y no muestra que maneja las herramientas |
 

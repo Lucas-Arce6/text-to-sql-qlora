@@ -1,7 +1,7 @@
 # P5 etapa 1: la nota del "antes"
 
 Fecha: 2026-12-22. Qwen3-1.7B tal cual viene, en 4 bits y fp16, en la RTX 2060. Programas:
-`proyectos/p05_sql/answer_exam.py` y `grade_exam.py`. Sin azar: la misma corrida da la misma nota.
+`answer_exam.py` y `grade_exam.py`. Sin azar: la misma corrida da la misma nota.
 Las respuestas están en `runs/p05/answers/`.
 
 ## La nota, sobre 100

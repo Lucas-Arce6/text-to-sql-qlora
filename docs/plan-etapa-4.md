@@ -12,10 +12,10 @@ guardadas y deja un archivo (`exam.json`) que la página lee, con o sin modelo a
 
 **Stack:** FastAPI 0.166.0 y uvicorn 0.56.0 (los del P4, ya instalados); HTML, CSS y JS a mano.
 
-**Spec:** `proyectos/p05_sql/docs/diseno.md` (secciones "La página", "La demo online" y "Dirección visual").
+**Spec:** `docs/diseno.md` (secciones "La página", "La demo online" y "Dirección visual").
 
 ## Lo que eligió Lucas (24/12)
-Vio tres maquetas (`docs/maquetas/index.html`) y eligió **la mezcla**: el cuadernillo de la A, con la grilla
+Vio tres maquetas y eligió **la mezcla**: el cuadernillo de la A, con la grilla
 de las 100 preguntas de la B abajo. Se adelanta todo lo que no depende de las notas del grande; la etapa 3
 sigue en su hilo.
 
