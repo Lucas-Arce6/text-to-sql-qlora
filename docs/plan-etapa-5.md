@@ -54,9 +54,9 @@ para subir. El código no cambia para usarlos: se bajan a la misma carpeta donde
 - [x] Revisión del agente `revisor` y arreglos.
 
 ### Tarea 4: el post
-- [x] Borrador en `publicacion/p05_linkedin.md` (inglés y castellano), con cuándo y cómo publicarlo.
+- [x] Borrador en inglés y castellano, con cuándo y cómo publicarlo.
 
 ### Tarea 5: PR y publicar
 - [x] Exportar a `text-to-sql-qlora`, rama `etapa-5`, y PR.
-- [ ] Con el OK de Lucas: merge; el modelo a Hugging Face (primero privado, probarlo bajándolo, después
+- [x] Con el OK de Lucas: merge; el modelo a Hugging Face (primero privado, probarlo bajándolo, después
   público); repo público, GitHub Pages y link en la ficha del repo; probar todo desde afuera.

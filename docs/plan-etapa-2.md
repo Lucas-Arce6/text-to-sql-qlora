@@ -14,7 +14,7 @@ cargar los post-its arriba del modelo, y apagarlos para ver el "antes" sin otro 
 **Stack:** el de la etapa 1, más peft 0.22.0, trl 1.20.0, datasets 5.2.0 (ya instalados) y matplotlib
 3.11.2 (ya está en el taller; entra en `requirements.txt`). Ninguna instalación nueva.
 
-**Spec:** `proyectos/p05_sql/docs/diseno.md`
+**Spec:** `docs/diseno.md`
 
 ## Medido antes del plan (23/12)
 - Los ejemplos son más cortos de lo que se temía: la mitad ocupa menos de 169 fichas, y el más largo
@@ -59,7 +59,7 @@ cargar los post-its arriba del modelo, y apagarlos para ver el "antes" sin otro 
 - fp16, nunca bf16. `use_kernels=False`. Nada se sube a ningún lado (`report_to="none"`).
 - Perillas en `TrainConfig`, con `--set campo=valor`.
 - Post-its en `checkpoints/p05/NOMBRE/`, la historia de cada curso en `runs/p05/training/NOMBRE.json`,
-  resumen en `experimentos/p05_despues.md`.
+  resumen en `docs/experiments/p05_despues.md`.
 - El examen no cambia: la huella de la hoja tiene que dar `88864f416225` en el oficial, como en el
   "antes".
 
@@ -153,7 +153,7 @@ margen de 0,01. `rank-64` no le gana a la de arranque por ese margen (0,005).
 - [x] `answer_exam.py quince-mil --exam official shop --set adapter=checkpoints/p05/quince-mil`, una vez.
 - [x] `grade_exam.py base base-3 quince-mil` y `grade_exam.py base-3 quince-mil`. Leer los errores uno por uno y
   contar cuáles de los cuatro típicos del "antes" se arreglaron.
-- [x] `experimentos/p05_despues.md`: la tabla, las perillas y qué cambió. Commit.
+- [x] `docs/experiments/p05_despues.md`: la tabla, las perillas y qué cambió. Commit.
 
 ### Tarea 7: cierre
 - [x] Todo el taller en verde, `ruff` limpio, revisión del agente `revisor`, botones en

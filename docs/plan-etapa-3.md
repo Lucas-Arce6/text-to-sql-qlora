@@ -14,7 +14,7 @@ vuelven a la compu y se corrigen con el corrector de siempre.
 **Stack:** el de la etapa 2, con las mismas versiones. En Colab, el PyTorch que ya trae (2.14.1 con
 CUDA). Ninguna instalación nueva en la compu.
 
-**Spec:** `proyectos/p05_sql/docs/diseno.md`
+**Spec:** `docs/diseno.md`
 
 ## Medido o averiguado antes del plan (23/12)
 - **La hoja es la misma para los dos modelos:** las 300 preguntas dan exactamente las mismas fichas con
@@ -131,6 +131,6 @@ soltar la placa. Su `run(orden)` muestra la salida, la copia a `colab-log.txt` e
 ### Tarea 7: la tabla, el tour y el PR
 - [x] Corregir en la compu; la tabla completa y cuánto puede ser suerte, también del chico al grande.
 - [x] Leer los errores: ¿el grande también cruza tablas de más? Sí, más suave: de 1 a 7 de 65.
-- [x] `experimentos/p05_grande.md`, `docs/tour-etapa-3.md`, README, `launch.json`.
+- [x] `docs/experiments/p05_grande.md`, `docs/tour-etapa-3.md`, README, `launch.json`.
 - [x] Exportar al repo `text-to-sql-qlora`, rama `etapa-3`, y PR.
 - [x] Con Lucas: un resumen corto de qué se construyó y cómo salió, y su OK para el merge.

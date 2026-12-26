@@ -1,6 +1,6 @@
 """Baja los ejemplos, se queda con los que sirven y los reparte en tres pilas.
 
-    python proyectos/p05_sql/get_data.py
+    python get_data.py
 
 Escribe `data/p05/study.jsonl` (para el curso), `rehearsal.jsonl` (el simulacro, para elegir y
 probar perillas) y `exam_pool.jsonl` (de donde sale el examen oficial). Tarda unos segundos.
