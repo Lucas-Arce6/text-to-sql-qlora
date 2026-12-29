@@ -469,7 +469,6 @@ function limit({ scores, margins: { before: margins } }) {
 }
 
 function drawCover() {
-  document.documentElement.lang = S.es ? "es" : "en";
   document.title = t("title");
   document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = t(el.dataset.t); });
   document.querySelectorAll("[data-label]").forEach((el) => el.setAttribute("aria-label", t(el.dataset.label)));
@@ -636,11 +635,18 @@ document.addEventListener("click", (event) => {
   if (action) ACTIONS[action](button);
 });
 
-$("lang").addEventListener("click", () => {
-  S.es = !S.es;
-  try { localStorage.setItem(LANG_KEY, S.es ? "es" : "en"); } catch { /* sin permiso para guardar: no pasa nada */ }
+/** La página anuncia su idioma enseguida: la barra del portfolio lo mira, y el examen puede tardar. */
+function speak(lang) {
+  S.es = lang === "es";
+  document.documentElement.lang = S.es ? "es" : "en";
+}
+function chooseLanguage(lang) {
+  speak(lang);
+  try { localStorage.setItem(LANG_KEY, lang); } catch { /* sin permiso para guardar: no pasa nada */ }
   if (exam) drawAll();
-});
+}
+$("lang").addEventListener("click", () => chooseLanguage(S.es ? "en" : "es"));
+addEventListener("demo:lang", (event) => chooseLanguage(event.detail)); // la barra del portfolio
 
 $("ask").addEventListener("submit", (event) => {
   event.preventDefault();
@@ -669,7 +675,9 @@ $("omr").addEventListener("keydown", (event) => {
 });
 
 async function start() {
-  try { S.es = localStorage.getItem(LANG_KEY) === "es"; } catch { /* sin permiso para leer: en inglés */ }
+  let lang = new URLSearchParams(location.search).get("lang"); // los links del portfolio lo piden
+  try { lang ??= localStorage.getItem(LANG_KEY); } catch { /* sin permiso para leer: en inglés */ }
+  speak(lang);
   try {
     const response = await fetch("exam.json");
     if (!response.ok) throw new Error(response.status);
