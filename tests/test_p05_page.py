@@ -42,9 +42,28 @@ def test_la_version_fija_lleva_todo_lo_que_la_pagina_pide(tmp_path):
     assert files == originals | {"preview.png", "live.mp4"}
     page = (tmp_path / "page" / "index.html").read_text(encoding="utf-8")
     assert content_of(page, "video") == "live.mp4"
-    # Una ruta que empiece con "/" iría a la raíz de github.io, afuera del proyecto.
+    # Una ruta que empiece con "/" iría a la raíz de github.io, afuera del proyecto. La única que
+    # tiene que ir ahí es la barra del portfolio.
     script = (build_page.STATIC / "app.js").read_text(encoding="utf-8")
-    assert re.findall(r'(?:src|href)="(/[^"]*)"', page) == re.findall(r'fetch\("/', script) == []
+    assert re.findall(r'(?:src|href)="(/[^"]*)"', page) == ["/frame.js"]
+    assert re.findall(r'fetch\("/', script) == []
+
+
+def test_la_publicada_lleva_la_barra_del_portfolio(tmp_path):
+    # Va primero, para que la barra aparezca con la página. En casa no está, y no hace falta.
+    build_page.main(["--site", SITE, "--out", str(tmp_path / "page")])
+    page = (tmp_path / "page" / "index.html").read_text(encoding="utf-8")
+    frame = '<script src="/frame.js" data-project="text-to-sql-qlora"></script>'
+    assert page[page.index("<body>") :].splitlines()[1].strip() == frame
+    assert "/frame.js" not in (build_page.STATIC / "index.html").read_text(encoding="utf-8")
+    # La barra cambia el idioma, y un link del portfolio puede pedirlo (?lang=es).
+    script = (build_page.STATIC / "app.js").read_text(encoding="utf-8")
+    assert 'addEventListener("demo:lang", (event) => chooseLanguage(event.detail));' in script
+    start = script[script.index("async function start()") :]
+    assert start.index('get("lang")') < start.index("LANG_KEY")
+    # Y lo que ella ya tiene no se repite.
+    css = (build_page.STATIC / "styles.css").read_text(encoding="utf-8")
+    assert '[data-framed] .links :is(#lang, [data-t="code"]) { display: none; }' in css
 
 
 def test_al_compartir_el_link_se_ve_la_imagen_y_el_titulo(tmp_path):

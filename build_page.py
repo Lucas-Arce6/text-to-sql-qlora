@@ -21,6 +21,9 @@ STATIC = PROJECT / "text2sql" / "app" / "static"
 MEDIA = PROJECT / "docs" / "media"
 PREVIEW, VIDEO = MEDIA / "preview.png", MEDIA / "live.mp4"
 NO_VIDEO = '<meta name="video" content="">'
+# La barra de arriba: la publica el portfolio (Lucas-Arce6.github.io) en el mismo dominio que esta
+# página. Si el archivo no está, la página anda igual, con sus propios links.
+FRAME = '<script src="/frame.js" data-project="text-to-sql-qlora"></script>'
 
 
 def share_tags(page: str, site: str) -> list[str]:
@@ -54,6 +57,7 @@ def build_page(site: str, out: Path) -> None:
     for extra in (PREVIEW, VIDEO):
         shutil.copyfile(extra, out / extra.name)
     page = page.replace(NO_VIDEO, "\n  ".join(tags))
+    page = page.replace("<body>", f"<body>\n  {FRAME}", 1)
     (out / "index.html").write_text(page, encoding="utf-8", newline="\n")
 
 
