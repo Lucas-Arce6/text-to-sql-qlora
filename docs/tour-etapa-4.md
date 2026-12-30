@@ -4,7 +4,7 @@ Una ficha por pieza. Sin fórmulas: qué hace, qué recibe y devuelve, qué peri
 síntoma da si anda mal.
 
 **La idea de la etapa:** hasta acá el antes y el después eran una tabla de notas. La página los muestra:
-una pregunta, dos hojas y la corrección en birome. Y como a la izquierda y a la derecha contesta **el mismo
+una pregunta, dos respuestas y la corrección en birome. Y como a la izquierda y a la derecha contesta **el mismo
 modelo**, se ve dónde está lo aprendido: en la carpeta de los post-its. Sin ella, el modelo es el de antes.
 
 ## 1. El alumno (`Student`, en `text2sql/live.py`)
@@ -46,21 +46,21 @@ modelo**, se ve dónde está lo aprendido: en la carpeta de los post-its. Sin el
   out of memory" (otro programa está usando la placa) o "The page lost the model" (se cerró `serve.py`).
 
 ## 5. La página (`text2sql/app/static/`)
-- **Qué hace:** la tapa cuenta sola qué se hizo, quién y con qué nota, para quien mira unos segundos. Van
-  las notas del examen público, que son las firmes, y el café aparece como lo que todavía no está probado.
-  Después, el cuadernillo con la pregunta abierta, y la hoja de respuestas con las 300 para tocar
-  cualquiera. Los filtros resaltan las que el curso arregló y las que rompió. Al final, el porqué: cinco
-  preguntas con sus respuestas. La nota en birome sale de comparar los dos
-  resultados: nadie la escribió a mano.
+- **Qué hace:** muestra el examen entero en una sola hoja: las 300 preguntas, cada una con su tilde o su cruz.
+  Una regla baja por la hoja, y es la línea entre dos momentos: arriba está cómo le fue al modelo después del
+  curso, abajo cómo le había ido antes. Lo que cambió queda pintado, en verde lo que el curso arregló y en rosa
+  lo que rompió. Tocar una pregunta abre el cuadernillo, con las dos respuestas y la corrección en birome. Esa
+  nota sale de comparar los dos resultados: nadie la escribió a mano. Al final, el boletín y cuánto de la
+  mejora puede ser suerte.
 - **Recibe → devuelve:** `exam.json` y lo que contesta el mostrador → lo que ves.
-- **Perillas:** el botón de idioma, y arriba el nombre del modelo, para ver el examen del chico o el del
-  grande. En vivo contesta solo el chico, que es el que entra en tu placa. Las preguntas quedan en inglés, que es lo que aprendió el modelo.
+- **Perillas:** la regla, los cuatro filtros, el botón de idioma, y arriba el nombre del modelo, para ver el examen
+  del chico o el del grande. En vivo contesta solo el chico, que es el que entra en tu placa. Las preguntas quedan en inglés, que es lo que aprendió el modelo.
 - **Síntoma si anda mal:** "The exam did not load": falta `exam.json`.
 
 ## 6. La versión para publicar (`build_page.py`)
 - **Qué hace:** es la vidriera del local cuando el cocinero no está. Copia la página a una carpeta con las
-  respuestas ya grabadas, y donde iba el cuadro para preguntar pone un video del modelo contestando. También
-  le agrega la tarjeta que muestra LinkedIn cuando alguien comparte el link.
+  respuestas ya grabadas, y en lugar del cuadro para preguntar deja un link a un video del modelo contestando.
+  También le agrega la tarjeta que muestra LinkedIn cuando alguien comparte el link.
 - **Recibe → devuelve:** la dirección donde va a quedar → la carpeta `build/page`, lista para GitHub Pages.
 - **Perilla** (`--site`): esa dirección. Si está mal, la tarjeta sale sin imagen.
 - **Síntoma si anda mal:** "falta … live.mp4" (no está la grabación) o "ya tiene cosas" (la carpeta no está

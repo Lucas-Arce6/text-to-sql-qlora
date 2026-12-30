@@ -1,13 +1,14 @@
 /* La página del antes y después.
 
-   Sin framework, en siete partes:
+   Sin framework, en ocho partes:
    1. Los textos, en inglés y en castellano.
-   2. El estado: qué pregunta está abierta, con qué filtro y en qué idioma.
+   2. El estado: qué pregunta está abierta, hasta dónde bajó la regla, y en qué idioma.
    3. La birome: las marcas, los círculos y la nota al margen, que sale de comparar los resultados.
-   4. El cuadernillo: una pregunta con sus dos respuestas, grabadas o recién contestadas.
-   5. La hoja de respuestas, las notas y cuánto de la mejora puede ser suerte.
-   6. El porqué: cinco preguntas para quien los entrenó.
-   7. Preguntar en vivo, y el arranque.
+   4. La hoja: las 300 preguntas, de a una marca, y la regla que separa el después del antes.
+   5. El cuadernillo: una pregunta con sus dos respuestas, grabadas o recién contestadas.
+   6. Las notas, y cuánto de la mejora puede ser suerte.
+   7. El porqué: cinco preguntas para quien los entrenó.
+   8. Preguntar en vivo, y el arranque.
 
    Todo lo que viene del modelo o de quien pregunta pasa por `esc` antes de ir a la página: se ve
    escrito, nunca se ejecuta. */
@@ -17,22 +18,48 @@
 const $ = (id) => document.getElementById(id);
 const esc = (text) => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt()};`);
 const LANG_KEY = "text-to-sql-lang";
-const COLUMNS_OF = 20; // preguntas por columna en la hoja de respuestas
+const ROWS = 10; // cada cuadro es de diez por diez: se lee como una nota sobre 100
+const PARTS = ["common", "hard", "shop"]; // de lo que se parece al curso a lo que no
+const PASS = 170; // milisegundos por renglón cuando la regla baja sola
+const SCALE = [-20, 25]; // puntos, de punta a punta del dibujo de la suerte
 
 // --- 1. Textos --------------------------------------------------------------------------------
 const TEXTS = {
-  title: ["The same SQL exam, before and after fine-tuning", "El mismo examen de SQL, antes y después del fine-tuning"],
+  page: ["The same SQL exam, before and after fine-tuning", "El mismo examen de SQL, antes y después del fine-tuning"],
+  title: ["The same SQL exam, before\u00a0and\u00a0after", "El mismo examen de\u00a0SQL, antes\u00a0y\u00a0después"], // que no se corte en cualquier lado
+  lead: [
+    "I gave an open language model a short course on turning questions into SQL (fine-tuning with QLoRA), and it took the same exam again. Drag the ruler to see what changed.",
+    "Le di a un modelo de lenguaje abierto un curso corto para pasar preguntas a SQL (fine-tuning con QLoRA), y rindió otra vez el mismo examen. Mové la regla y mirá qué cambió.",
+  ],
   code: ["Code on GitHub", "El código, en GitHub"],
-  weights: ["Fine-tuned 1.7B on Hugging Face", "El 1.7B ajustado, en Hugging Face"],
-  whyLink: ["Why, and what it still gets wrong", "Por qué, y qué sigue haciendo mal"],
+  weights: ["The trained 1.7B, on Hugging Face", "El 1.7B ya entrenado, en Hugging Face"],
+  sheet: ["The whole exam", "El examen entero"],
   name: ["Name", "Nombre"],
   course: ["Course", "Curso"],
-  courseIs: ["QLoRA fine-tuning", "Fine-tuning con QLoRA"],
-  trainer: ["Trained by", "Lo entrenó"],
-  gradeCommon: ["Public exam, common", "Examen público, comunes"],
-  gradeHard: ["Public exam, hard", "Examen público, difíciles"],
-  outOf100: ["out of 100", "sobre 100"],
-  then: [", then ", ", después "],
+  parts: ["Part of the exam", "Parte del examen"],
+  common: ["Public, common", "Públicas, comunes"],
+  hard: ["Public, hard", "Públicas, difíciles"],
+  shop: ["Coffee shop", "El café"],
+  commonTab: ["Common", "Comunes"],
+  hardTab: ["Hard", "Difíciles"],
+  shopTab: ["Coffee shop", "El café"],
+  commonIs: ["The same kind it studied", "Del mismo tipo que las que estudió"],
+  hardIs: ["Several tables at once, groups, nested queries", "Varias tablas a la vez, grupos, consultas anidadas"],
+  shopIs: ["A database unlike the ones it studied", "Una base distinta a las que estudió"],
+  ruler: ["Ruler: how far down the course has gone", "La regla: hasta qué renglón pasó el curso"],
+  onTop: ["Before the course. Slide the ruler down", "Antes del curso. Bajá la regla"],
+  halfway: ["Above, after the course. Below, before", "Arriba, después del curso. Abajo, antes"],
+  atTheEnd: ["After the course. Slide it up to compare", "Después del curso. Subila para comparar"],
+  filters: ["Highlight", "Resaltar"],
+  wr: ["Fixed by the course", "Las que arregló"],
+  rw: ["Broken by the course", "Las que rompió"],
+  rr: ["Right both times", "Bien las dos veces"],
+  ww: ["Wrong both times", "Mal las dos veces"],
+  smallBefore: ["before", "antes"],
+  smallAfter: ["after", "después"],
+  right: ["Right", "Bien"],
+  wrong: ["Wrong", "Mal"],
+  otherColumns: ["Right, but the columns differ", "Bien, pero con otras columnas"],
   askLabel: ["Ask the coffee shop database a question", "Hacele una pregunta a la base del café, en inglés"],
   askGo: ["Ask", "Preguntar"],
   tryThese: ["New ones to try:", "Para probar, nuevas:"],
@@ -62,33 +89,22 @@ const TEXTS = {
   next: ["Next question", "Siguiente"],
   back: ["Back to the exam", "Volver al examen"],
   tables: ["The tables the model can read", "Las tablas que puede leer el modelo"],
-  sheet: ["The whole exam", "El examen entero"],
-  parts: ["Part of the exam", "Parte del examen"],
-  shop: ["Coffee shop", "El café"],
-  common: ["Public, common", "Público, comunes"],
-  hard: ["Public, hard", "Público, difíciles"],
-  filters: ["Which questions to highlight", "Qué preguntas resaltar"],
-  all: ["All", "Todas"],
-  wr: ["Fixed by the course", "Las arregló"],
-  rw: ["Broken by the course", "Las rompió"],
-  rr: ["Right both times", "Bien las dos"],
-  ww: ["Wrong both times", "Mal las dos"],
-  headBefore: ["Before", "Antes"],
-  headAfter: ["After", "Desp."],
-  rightAnswers: ["Right answers", "Respuestas bien"],
-  smallBefore: ["before", "antes"],
-  smallAfter: ["after", "después"],
-  right: ["Right", "Bien"],
-  wrong: ["Wrong", "Mal"],
-  otherColumns: ["Right, but the columns differ", "Bien, pero con otras columnas"],
   picks: ["Good ones to look at", "Para mirar primero"],
+  itFixed: ["fixed by the course", "la arregló el curso"],
+  itBroke: ["broken by the course", "la rompió el curso"],
   report: ["Report card", "Boletín"],
   outOf: ["Right answers out of 100", "Bien, sobre 100"],
   asIs: ["as it comes", "como viene"],
   shots: ["with 3 solved examples", "con 3 ejemplos a la vista"],
   trained: ["after the course", "después del curso"],
   pending: ["Pending", "Pendiente"],
-  sure: ["How sure is that?", "¿Cuánto hay de suerte?"],
+  sure: ["How much could be luck?", "¿Cuánto puede ser suerte?"],
+  againstBefore: ["Compared with before the course", "Comparado con antes del curso"],
+  againstShots: ["Compared with showing it 3 solved examples", "Comparado con mostrarle 3 ejemplos resueltos"],
+  inPublic: ["The 200 public questions", "Las 200 preguntas públicas"],
+  inShop: ["The coffee shop", "El café"],
+  maybe: ["could be luck", "puede ser suerte"],
+  unlikely: ["probably not luck", "no parece suerte"],
   noQuery: ["It did not write a query", "No escribió una consulta"],
   notAllowed: ["Blocked: a query here can only read", "Frenada: acá una consulta solo puede leer"],
   tooSlow: ["Stopped: it took too long", "Cortada: tardaba demasiado"],
@@ -104,8 +120,8 @@ const TEXTS = {
 };
 // Dónde hizo el curso cada modelo, contado para quien no conoce la placa.
 const PLACES = {
-  "RTX 2060": ["on a gaming graphics card, an RTX 2060", "en una placa de video para juegos, una RTX 2060"],
-  "Colab T4": ["on a free Google Colab card, a T4", "en una placa gratis de Google Colab, una T4"],
+  "RTX 2060": ["on an RTX 2060 gaming card", "en una placa de juegos RTX 2060"],
+  "Colab T4": ["on a free Google Colab card", "en una placa gratis de Google Colab"],
 };
 // Preguntas que no están en el examen, para probar en vivo.
 const FRESH = [
@@ -127,7 +143,7 @@ const RINGS = {
   "shop-087": { before: "= 'Colombia'" },
   "shop-089": { before: "NOT IN" },
 };
-// El que corre en la placa de casa. RINGS y WHY hablan de él, aunque arriba se elija otro.
+// El que corre en la placa de casa. RINGS y WHY hablan de él, aunque en la hoja se elija otro.
 const SMALL = "Qwen3-1.7B";
 const BIG = "Qwen3-8B";
 // El porqué: cada pregunta con sus párrafos. Las notas entran desde el examen: {shots} y {after} son
@@ -208,18 +224,26 @@ const WHY = [
 // --- 2. El estado -----------------------------------------------------------------------------
 let exam = null; // exam.json: modelos, preguntas y tablas (lo arma record_exam.py)
 let live = null; // qué modelo contesta en vivo, o nada
+let lost = false; // el examen no llegó
+let passing = 0; // el reloj de la regla, cuando se mueve sola
 const VIDEO = document.querySelector('meta[name="video"]').content; // solo en la página publicada
-const S = { es: false, model: 0, part: "shop", filter: "all", id: PICKS[0], asked: null, turn: 0, tables: false };
+const CALM = matchMedia("(prefers-reduced-motion: reduce)");
+const NARROW = matchMedia("(max-width: 939px)"); // no entran los tres cuadros: se ve uno por vez
+// `line`: cuántos renglones quedaron arriba de la regla, o sea, ya con el curso hecho. `part`: la solapa.
+const S = { es: false, model: 0, line: 0, part: "common", filter: "all", id: PICKS[0], asked: null, turn: 0, tables: false, answers: [0] };
 
 const t = (name) => TEXTS[name][S.es ? 1 : 0];
 const say = (en, es) => (S.es ? es : en);
 const count = (n) => n.toLocaleString(S.es ? "es-AR" : "en-US");
 const model = () => exam.models[S.model];
-const questions = (part = S.part) => exam.parts.find((p) => p.key === part).questions;
-const current = () => questions().find((q) => q.id === S.id);
+const questions = (part) => exam.parts.find((p) => p.key === part).questions;
+const partOf = (id) => PARTS.find((part) => questions(part).some((q) => q.id === id));
+const current = () => questions(partOf(S.id)).find((q) => q.id === S.id);
 const answersOf = (q) => q.answers[S.model];
 const kindOf = (q) => ["before", "after"].map((side) => (answersOf(q)[side].kind === "right" ? "r" : "w")).join("");
-const filtered = () => questions().filter((q) => S.filter === "all" || kindOf(q) === S.filter);
+/** Las que están a la vista: las 300, o las 100 de la solapa abierta. */
+const inSight = () => (NARROW.matches ? questions(S.part) : PARTS.flatMap((part) => questions(part)));
+const filtered = () => inSight().filter((q) => S.filter === "all" || kindOf(q) === S.filter);
 const ready = (m) => Object.values(m.scores.before).concat(Object.values(m.scores.after)).every(Boolean);
 
 // --- 3. La birome -----------------------------------------------------------------------------
@@ -313,7 +337,119 @@ function note(answer, key) {
   return t("otherResult");
 }
 
-// --- 4. El cuadernillo ------------------------------------------------------------------------
+// --- 4. La hoja y la regla --------------------------------------------------------------------
+const pressed = (on) => `aria-pressed="${on}"`;
+
+/** Una pregunta en la hoja, con sus dos marcas: el CSS muestra la que toca según de qué lado de la
+    regla quedó el renglón. Sin el examen todavía, el casillero va vacío. */
+function square(q, i, part) {
+  if (!q) return `<span class="cell"><span>${i + 1}</span></span>`;
+  const kind = kindOf(q), [before, after] = [...kind].map((k) => k === "r");
+  const shown = S.filter === "all" || S.filter === kind;
+  // Con Tab se entra por la que está abierta; si está en otra solapa, por la primera.
+  const door = NARROW.matches && partOf(S.id) !== part ? i === 0 : q.id === S.id;
+  const spoken = `${i + 1}. ${q.question} ${t("before")}: ${t(before ? "right" : "wrong")}. ${t("after")}: ${t(after ? "right" : "wrong")}.`;
+  return `<button type="button" class="cell ${kind}${shown ? "" : " dim"}" data-open="${q.id}" data-go tabindex="${door ? 0 : -1}"
+    ${!S.asked && q.id === S.id ? 'aria-current="true"' : ""} title="${esc(q.question)}" aria-label="${esc(spoken)}"><span>${i + 1}</span>${mark(before, i).replace("mark", "mark was")}${mark(after, i + 5).replace("mark", "mark is")}</button>`;
+}
+
+function drawPart(part) {
+  const list = exam ? questions(part) : Array(100).fill(null);
+  const rows = Array.from({ length: ROWS }, (_, r) =>
+    `<div class="row${r < S.line ? " done" : ""}">${list.slice(r * 10, r * 10 + 10).map((q, c) => square(q, r * 10 + c, part)).join("")}</div>`).join("");
+  let foot = "";
+  if (exam) {
+    const { before, after } = model().scores;
+    const [fixed, broken] = ["wr", "rw"].map((kind) => list.filter((q) => kindOf(q) === kind).length);
+    foot = `<p class="score">${t("smallBefore")} <b class="pen">${before[part][0]}</b> ${t("smallAfter")} <b class="pen">${after[part][0]}</b></p>
+      <p>${say(`Fixed ${fixed}, broke ${broken}`, `Arregló ${fixed}, rompió ${broken}`)}</p>`;
+  }
+  const box = $(`part-${part}`);
+  box.hidden = NARROW.matches && part !== S.part;
+  box.innerHTML = `<header><h3>${t(part)}</h3><p>${t(`${part}Is`)}</p></header><div class="rows">${rows}</div><footer>${foot}</footer>`;
+}
+
+function drawSheet() {
+  $("tabs").innerHTML = PARTS.map((part) => `<button type="button" data-part="${part}" ${pressed(part === S.part)}>${t(`${part}Tab`)}</button>`).join("");
+  PARTS.forEach(drawPart);
+  $("ruler").setAttribute("aria-label", t("ruler"));
+  setLine(S.line);
+  if (!exam) return;
+  const chip = (kind) => {
+    const n = inSight().filter((q) => kindOf(q) === kind).length;
+    return `<button type="button" class="${kind}" data-filter="${kind}" ${pressed(kind === S.filter)}${n ? "" : " disabled"}>${t(kind)} <b>${n}</b></button>`;
+  };
+  $("filters").innerHTML = `<span>${t("filters")}</span>${["wr", "rw", "rr", "ww"].map(chip).join("")}`;
+}
+
+/** Deja la regla debajo del renglón `line`: de ahí para arriba, la hoja como quedó con el curso. */
+function setLine(line) {
+  S.line = Math.max(0, Math.min(ROWS, line));
+  $("exam").style.setProperty("--line", S.line);
+  document.querySelectorAll(".rows").forEach((rows) =>
+    [...rows.children].forEach((row, i) => {
+      const done = i < S.line;
+      if (done === row.classList.contains("done")) return;
+      row.classList.toggle("done", done);
+      row.classList.toggle("passed", done); // la birome corrige cuando pasa la regla, no cada vez que se redibuja la hoja
+    }));
+  const says = t(S.line === 0 ? "onTop" : S.line === ROWS ? "atTheEnd" : "halfway");
+  $("rulerSays").textContent = says;
+  $("ruler").setAttribute("aria-valuenow", S.line);
+  $("ruler").setAttribute("aria-valuetext", S.line % ROWS ? say(`${S.line} of 10 rows after the course`, `${S.line} de 10 renglones, después del curso`) : t(S.line ? "after" : "before"));
+}
+
+const hold = () => clearTimeout(passing);
+/** La regla recorre la hoja sola, renglón por renglón, hasta `end`. */
+function pass(end, wait = 0) {
+  hold();
+  if (CALM.matches) return setLine(end);
+  const step = () => {
+    if (S.line === end) return;
+    setLine(S.line + Math.sign(end - S.line));
+    passing = setTimeout(step, PASS);
+  };
+  passing = setTimeout(step, wait);
+}
+/** Otra hoja (otro modelo, otra solapa): sin el curso, y enseguida se lo pasa. */
+function passAgain(wait = 450) {
+  hold();
+  setLine(0);
+  pass(ROWS, wait);
+}
+const passBack = () => pass(S.line === ROWS ? 0 : ROWS);
+
+{
+  const ruler = $("ruler");
+  let grip = null; // de dónde se la agarró, y si ya se movió
+  ruler.addEventListener("pointerdown", (event) => {
+    if (event.button) return;
+    hold();
+    grip = { from: event.clientY, line: S.line, moved: false };
+    ruler.setPointerCapture(event.pointerId);
+  });
+  ruler.addEventListener("pointermove", (event) => {
+    if (!grip) return;
+    const way = event.clientY - grip.from;
+    grip.moved ||= Math.abs(way) > 5;
+    if (grip.moved) setLine(Math.round(grip.line + way / $("exam").querySelector(".part:not([hidden]) .row").offsetHeight));
+  });
+  ruler.addEventListener("pointerup", () => {
+    if (grip && !grip.moved) passBack(); // un toque, sin arrastrar: va sola hasta la otra punta
+    grip = null;
+  });
+  ruler.addEventListener("pointercancel", () => { grip = null; });
+  ruler.addEventListener("keydown", (event) => {
+    const to = { ArrowDown: S.line + 1, ArrowRight: S.line + 1, ArrowUp: S.line - 1, ArrowLeft: S.line - 1, Home: 0, End: ROWS }[event.key];
+    if (to === undefined && event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    hold();
+    if (to === undefined) passBack();
+    else setLine(to);
+  });
+}
+
+// --- 5. El cuadernillo ------------------------------------------------------------------------
 /** Una hoja. Mientras no hay respuesta, `answer` es el nombre del texto que dice por qué. */
 function page(side, answer, key, id, n) {
   const seconds = answer.seconds === undefined ? "" : ` <small>${answer.seconds} s</small>`;
@@ -333,7 +469,7 @@ function tablesOf(list) {
     const body = table.rows.map((row) => `<tr>${row.map((v) => `<td>${esc(short(cell(v), 40))}</td>`).join("")}</tr>`).join("");
     return `<div><h3>${esc(table.name)}, ${rowsOf(table.total)}</h3><div class="scroll" tabindex="0"><table><tr>${head}</tr>${body}</table></div></div>`;
   };
-  return `<details class="tables"${S.tables ? " open" : ""}><summary>${t("tables")}</summary><div>${list.map(one).join("")}</div></details>`;
+  return `<details class="tables"${S.tables ? " open" : ""}><summary data-way="tables">${t("tables")}</summary><div>${list.map(one).join("")}</div></details>`;
 }
 
 /** El modelo del examen, si el que contesta en vivo es ese mismo: iguales post-its y perillas. */
@@ -349,151 +485,100 @@ function noKey() {
   return say("No grade: this question is not in the exam.", "Sin nota: esta pregunta no es del examen.") + doubt;
 }
 
+/** Dibuja el cuadernillo. Si el teclado estaba ahí, sigue en el mismo botón; si ese ya no está, en la pregunta. */
 function drawBook() {
+  const held = $("book").contains(document.activeElement) && (document.activeElement.dataset.way || "asked");
   const asked = S.asked, q = asked ? asked.question : current();
-  const place = questions().findIndex((x) => x.id === S.id);
+  const part = partOf(S.id), place = questions(part).findIndex((x) => x.id === S.id);
   const key = asked ? asked.key : q.key, id = asked ? null : q.id;
   const sides = asked || answersOf(q);
   const where = asked
     ? `${t("live")}, ${esc(live.model)}${asInExam() ? "" : ` (${esc(live.notes)}${live.as_in_exam ? "" : `, ${t("otherKnobs")}`})`}`
-    : say(`Question ${place + 1} of 100, recorded answers`, `Pregunta ${place + 1} de 100, respuestas grabadas`);
+    : say(`${t(part)}, question ${place + 1} of 100`, `${t(part)}, pregunta ${place + 1} de 100`);
   const list = filtered(), at = list.findIndex((x) => x.id === S.id);
   const buttons = asked
-    ? `<button type="button" data-back>${t("back")}</button>`
-    : `${live && S.part === "shop" ? `<button type="button" data-live>${t("askLive")}</button>` : ""}
-       <button type="button" data-open="${list.at(at - 1).id}">${t("previous")}</button>
-       <button type="button" data-open="${list[(at + 1) % list.length].id}">${t("next")}</button>`;
+    ? `<button type="button" data-back data-way="back">${t("back")}</button>`
+    : `${live && part === "shop" ? `<button type="button" data-live data-way="live">${t("askLive")}</button>` : ""}
+       <button type="button" data-way="previous" data-open="${list.at(at < 0 ? -1 : at - 1).id}">${t("previous")}</button>
+       <button type="button" data-way="next" data-open="${list[(at + 1) % list.length].id}">${t("next")}</button>`;
   $("book").innerHTML = `
-    <header><h2 id="asked" tabindex="-1">${esc(asked ? asked.question : q.question)}</h2><span>${where}</span></header>
+    <header><h2 id="asked" lang="en" tabindex="-1">${esc(asked ? asked.question : q.question)}</h2><span>${where}</span></header>
     ${page("before", sides.before, key, id, place)}${page("after", sides.after, key, id, place)}
     <div class="key"><p>${key ? `${t("key")}: <code>${esc(key.sql)}</code>` : noKey()}</p><nav>${buttons}</nav></div>
     ${tablesOf((!asked && q.tables) || exam.tables)}`;
+  if (held) refocus(`#book [data-way="${held}"]`, "#asked");
 }
 
-// --- 5. La hoja de respuestas y las notas -----------------------------------------------------
-function drawSheet() {
-  const pressed = (on) => `aria-pressed="${on}"`;
-  $("tabs").innerHTML = exam.parts
-    .map((p) => `<button type="button" data-part="${p.key}" ${pressed(p.key === S.part)}>${t(p.key)}</button>`)
-    .join("");
-  $("filters").innerHTML = ["all", "wr", "rw", "rr", "ww"]
-    .map((f) => {
-      const n = f === "all" ? questions().length : questions().filter((q) => kindOf(q) === f).length;
-      return `<button type="button" data-filter="${f}" ${pressed(f === S.filter)}${n ? "" : " disabled"}>${t(f)} <b>${n}</b></button>`;
-    })
-    .join("");
-  const head = `<div class="head" aria-hidden="true"><span></span><span>${t("headBefore")}</span><span>${t("headAfter")}</span></div>`;
-  $("omr").innerHTML = questions()
-    .map((q, i) => {
-      const kind = kindOf(q), [before, after] = [...kind].map((k) => k === "r");
-      const here = !S.asked && q.id === S.id;
-      const classes = [i % 10 < 5 ? "shade" : "", S.filter === "all" || S.filter === kind ? "" : "dim"].join(" ").trim();
-      const spoken = `${i + 1}. ${q.question} ${t("headBefore")}: ${t(before ? "right" : "wrong")}. ${t("smallAfter")}: ${t(after ? "right" : "wrong")}.`;
-      return `${i % COLUMNS_OF ? "" : head}<button type="button" class="${classes}" data-open="${q.id}" data-go tabindex="${q.id === S.id ? 0 : -1}"
-        ${here ? 'aria-current="true"' : ""} title="${esc(q.question)}" aria-label="${esc(spoken)}">${i + 1}<i>${mark(before, i)}</i><i>${mark(after, i + 5)}</i></button>`;
-    })
-    .join("");
-  const { before, after } = model().scores;
-  $("total").innerHTML = `${t("rightAnswers")}
-    <span>${t("smallBefore")} <span class="pen">${before[S.part][0]}</span></span>
-    <span>${t("smallAfter")} <span class="pen">${after[S.part][0]}</span></span>`;
-  const worse = PICKS.filter((id) => kindOf(questions("shop").find((q) => q.id === id)) === "rw").length;
-  const made = say(`, ${worse} of them made worse by the course`, `, ${worse} de ellas empeoradas por el curso`);
-  $("picksTitle").textContent = t("picks") + (worse > 1 ? made : "");
+function drawPicks() {
   $("picks").innerHTML = PICKS.map((id) => {
-    const here = !S.asked && id === S.id;
-    const text = questions("shop").find((q) => q.id === id).question;
-    return `<li><button type="button" data-pick="${id}" ${pressed(here)}>${esc(text)}</button></li>`;
+    const q = questions("shop").find((one) => one.id === id), kind = kindOf(q);
+    const what = { wr: "wr", rw: "rw" }[kind];
+    return `<li><button type="button" data-pick="${id}" ${pressed(!S.asked && id === S.id)}><span lang="en">${esc(q.question)}</span>${what ? ` <small>${t(what === "wr" ? "itFixed" : "itBroke")}</small>` : ""}</button></li>`;
   }).join("");
 }
 
+// --- 6. Las notas, y cuánto es suerte ---------------------------------------------------------
 function drawReport() {
-  const parts = ["common", "hard", "shop"];
   const row = (m, stage, how) =>
-    `<tr><th><b>${esc(m.name)}</b> ${how}</th>${parts.map((p) => (m.scores[stage][p] ? `<td>${m.scores[stage][p][0]}</td>` : `<td class="wait">${t("pending")}</td>`)).join("")}</tr>`;
+    `<tr><th><b>${esc(m.name)}</b> ${how}</th>${PARTS.map((p) => (m.scores[stage][p] ? `<td>${m.scores[stage][p][0]}</td>` : `<td class="wait">${t("pending")}</td>`)).join("")}</tr>`;
   const rows = exam.models.map((m) =>
     Object.values(m.scores).some((stage) => Object.values(stage).some(Boolean))
       ? row(m, "before", t("asIs")) + row(m, "shots", t("shots")) + row(m, "after", t("trained"))
       : `<tr><th><b>${esc(m.name)}</b></th><td class="wait" colspan="3">${t("pending")}</td></tr>`,
   );
-  $("report").innerHTML = `<table><thead><tr><th>${t("outOf")}</th>${parts.map((p) => `<th>${t(p)}</th>`).join("")}</tr></thead>${rows.join("")}</table>`;
-  const { before: { official, shop }, shots } = model().margins;
-  const changed = ["wr", "rw"].map((kind) => questions("shop").filter((q) => kindOf(q) === kind).length);
-  const rival = (margin) => (margin ? ` ${luck(say("Against showing it 3 solved examples,", "Contra mostrarle 3 ejemplos resueltos,"), margin)}` : "");
-  $("luck").innerHTML = `<p>${luck(say("On the 200 public questions", "En las 200 preguntas públicas"), official)}${rival(shots.official)}</p>
-    <p>${luck(say("In the coffee shop", "En el café"), shop)} ${say(`It fixed ${changed[0]} questions and broke ${changed[1]}.`, `Arregló ${changed[0]} preguntas y rompió ${changed[1]}.`)}${rival(shots.shop)}</p>`;
-}
-
-/** Cuánto cambió la nota, y si con otras preguntas podría haber dado al revés. */
-function luck(where, [change, low, high]) {
-  // Con 200 preguntas hay medios puntos: redondearlos diría "resta 0" donde se perdió una pregunta.
-  const signed = (n) => n.toLocaleString(S.es ? "es-AR" : "en-US", { maximumFractionDigits: 1 }).replace("-", "−");
-  const [lo, hi, size] = [low, high, Math.abs(change)].map(signed);
-  const points = size === "1" ? say("1 point", "1 punto") : say(`${size} points`, `${size} puntos`);
-  const what = change > 0
-    ? say(`the course adds ${points}`, `el curso suma ${points}`)
-    : change < 0
-      ? say(`the course takes away ${points}`, `el curso resta ${points}`)
-      : say("the course changes nothing", "el curso no cambia nada");
-  if (!maybeLuck([change, low, high])) {
-    return say(`${where} ${what}, and the real change is most likely between ${lo} and ${hi}.`, `${where} ${what}, y lo más probable es que el cambio real esté entre ${lo} y ${hi}.`);
-  }
-  return say(`${where} ${what}, but that could still be luck: the range goes from ${lo} to ${hi}.`, `${where} ${what}, pero todavía puede ser suerte: el rango va de ${lo} a ${hi}.`);
-}
-
-/** El curso, en una frase. Si no quedó anotado cuánto duró, sin los números. */
-function course({ course: history }) {
-  const what = say(" The course in between was fine-tuning with QLoRA", " El curso del medio fue fine-tuning con QLoRA");
-  if (!history) return `${what}.`;
-  const { examples, minutes, place } = history, hours = Math.round(minutes / 60);
-  const long = minutes < 120 ? say(`${minutes} minutes`, `${minutes} minutos`) : say(`${hours} hours`, `${hours} horas`);
-  const where = PLACES[place]?.[S.es ? 1 : 0] || place;
-  return what + say(
-    `: ${count(examples)} solved questions, ${long}, ${where}.`,
-    `: ${count(examples)} ejercicios resueltos, ${long}, ${where}.`,
-  );
+  $("report").innerHTML = `<table><thead><tr><th>${t("outOf")}</th>${PARTS.map((p) => `<th>${t(p)}</th>`).join("")}</tr></thead>${rows.join("")}</table>`;
 }
 
 const maybeLuck = ([, low, high]) => low <= 0 && high >= 0;
-/** Lo que el curso no probó va en la tapa, al lado de lo que sí. */
-function limit({ scores, margins: { before: margins } }) {
-  const [was, is] = [scores.before.shop[0], scores.after.shop[0]];
-  const official = maybeLuck(margins.official)
-    ? say("The difference on the public exam could still be luck. ", "La diferencia en el examen público todavía puede ser suerte. ")
-    : "";
-  const shop = maybeLuck(margins.shop) ? say(", and that could still be luck", ", y eso todavía puede ser suerte") : "";
-  return official + say(
-    `On a coffee shop database unlike the ones it studied, it went from ${was} to ${is} right out of 100${shop}.`,
-    `En la base de un café, distinta a las que estudió, pasó de ${was} a ${is} bien sobre 100${shop}.`,
-  );
+/** Con 200 preguntas hay medios puntos: redondearlos diría "resta 0" donde se perdió una pregunta. */
+const points = (n) => n.toLocaleString(S.es ? "es-AR" : "en-US", { maximumFractionDigits: 1, signDisplay: "exceptZero" }).replace("-", "−");
+
+/** Un trazo de birome de `low` a `high`, con un punto en lo que se midió y la raya del cero. */
+function stroke(where, margin) {
+  const [change, low, high] = margin, [from, to] = SCALE;
+  const at = (n) => `${(((n - from) / (to - from)) * 100).toFixed(2)}%`;
+  const wide = `${(((high - low) / (to - from)) * 100).toFixed(2)}%`;
+  return `<div class="stroke"><p><b>${where}</b> <span>${say(`${points(change)}, between ${points(low)} and ${points(high)}`, `${points(change)}, entre ${points(low)} y ${points(high)}`)}</span></p>
+    <div class="track" style="--zero:${at(0)}" aria-hidden="true"><i style="left:${at(low)};width:${wide}"></i><i class="dot" style="left:${at(change)}"></i></div>
+    <p class="pen">${t(maybeLuck(margin) ? "maybe" : "unlikely")}</p></div>`;
 }
 
-function drawCover() {
-  document.title = t("title");
+function drawLuck() {
+  const { before, shots } = model().margins;
+  const group = (title, { official, shop }) => `<h3>${t(title)}</h3>${stroke(t("inPublic"), official)}${stroke(t("inShop"), shop)}`;
+  $("sureHow").textContent = say(
+    `Points out of 100 that the course added to ${model().name}. Each stroke covers where the real change most likely is: if it touches zero, it could be luck.`,
+    `Los puntos sobre 100 que el curso le sumó a ${model().name}. Cada trazo cubre dónde es más probable que esté el cambio real: si toca el cero, puede ser suerte.`,
+  );
+  $("luck").innerHTML = group("againstBefore", before) + (shots.official && shots.shop ? group("againstShots", shots) : "");
+}
+
+/** El curso, en una frase. Si no quedó anotado cuánto duró, solo qué fue. */
+function course({ course: history }) {
+  if (!history) return say("Fine-tuning with QLoRA", "Fine-tuning con QLoRA");
+  const { examples, minutes, place } = history, hours = Math.round(minutes / 60);
+  const long = minutes < 120 ? say(`${minutes} minutes`, `${minutes} minutos`) : say(`${hours} hours`, `${hours} horas`);
+  const where = PLACES[place]?.[S.es ? 1 : 0] || place;
+  return say(`${count(examples)} questions, ${long}, ${where}`, `${count(examples)} ejercicios, ${long}, ${where}`);
+}
+
+/** Lo que dice la página sin mirar el examen, y el nombre y el curso del que rinde. */
+function drawTop() {
+  document.title = t("page");
   document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = t(el.dataset.t); });
   document.querySelectorAll("[data-label]").forEach((el) => el.setAttribute("aria-label", t(el.dataset.label)));
   $("lang").textContent = S.es ? "English" : "Español";
   $("lang").lang = S.es ? "en" : "es";
+  if (!exam) return;
   $("question").placeholder = questions("shop")[0].question;
   $("fresh").innerHTML = FRESH.map((q) => `<button type="button" lang="en" data-fresh="${esc(q)}">${esc(q)}</button>`).join("");
-
-  const m = model();
-  $("intro").textContent = say(
-    `${m.name} is ${m.name === SMALL ? "a small" : "an"} open language model that turns questions in English into SQL, the language databases understand.`,
-    `${m.name} es un modelo de lenguaje ${m.name === SMALL ? "chico y " : ""}abierto que pasa preguntas en inglés a SQL, el idioma de las bases de datos.`,
-  ) + course(m);
-  $("limit").textContent = limit(m);
-  const able = exam.models.map((x, i) => [x, i]).filter(([x]) => ready(x));
-  $("who").innerHTML = able.length === 1
-    ? esc(m.name)
-    : `<select id="model" aria-label="${t("name")}">${able.map(([x, i]) => `<option value="${i}"${i === S.model ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select>`;
-  document.querySelectorAll("[data-grade]").forEach((el) => {
-    const part = el.dataset.grade;
-    el.textContent = `${m.scores.before[part][0]}${t("then")}${m.scores.after[part][0]}`;
-  });
+  const able = exam.models.map((m, i) => [m, i]).filter(([m]) => ready(m));
+  $("models").querySelectorAll("button").forEach((one) => one.remove());
+  $("models").insertAdjacentHTML("beforeend", able.map(([m, i]) => `<button type="button" data-model="${i}" ${pressed(i === S.model)}>${esc(m.name)}</button>`).join(""));
+  $("course").textContent = course(model());
 }
 
-// --- 6. El porqué -----------------------------------------------------------------------------
+// --- 7. El porqué -----------------------------------------------------------------------------
 function drawWhy() {
   const [small, big] = [SMALL, BIG].map((name) => exam.models.find((m) => m.name === name).scores);
   const es = S.es ? 1 : 0;
@@ -510,22 +595,26 @@ function drawWhy() {
   // Quien clona el repo y corrige solo al chico no tiene las notas del grande: esa pregunta no sale.
   const bigDone = Object.values(big).flatMap(Object.values).every(Boolean);
   const shown = WHY.filter(({ tell }) => bigDone || !tell.flat().join().includes("{big "));
-  $("answers").innerHTML = shown.map(({ ask, tell, see }) => {
+  $("answers").innerHTML = shown.map(({ ask, tell, see }, i) => {
     const link = see ? `<button type="button" data-pick="${see[0]}">${see[1 + es]}</button>` : "";
-    return `<article><h3>${esc(ask[es])}</h3>${tell.map((text) => `<p>${fill(text[es])}</p>`).join("")}${link}</article>`;
+    return `<details${S.answers.includes(i) ? " open" : ""}><summary><h3>${esc(ask[es])}</h3></summary><div>${tell.map((text) => `<p>${fill(text[es])}</p>`).join("")}${link}</div></details>`;
   }).join("");
 }
 
 function drawAll() {
-  drawCover();
-  drawBook();
+  drawTop();
   drawSheet();
+  if (lost) $("said").textContent = t("noExam");
+  if (!exam) return;
+  drawBook();
+  drawPicks();
   drawReport();
+  drawLuck();
   drawWhy();
   if (!live) $("said").innerHTML = t("recordedOnly") + (VIDEO ? ` <a href="${esc(VIDEO)}">${t("watch")}</a>` : "");
 }
 
-// --- 7. Preguntar en vivo, y el arranque ------------------------------------------------------
+// --- 8. Preguntar en vivo, y el arranque ------------------------------------------------------
 class Refused extends Error {}
 
 async function getAnswer(question, notes) {
@@ -552,6 +641,7 @@ async function askLive(question) {
   $("go").disabled = true;
   drawBook();
   drawSheet();
+  drawPicks();
   show();
   $("status").textContent = t("writing");
   let end = "done";
@@ -576,36 +666,40 @@ async function askLive(question) {
 }
 
 /** Abre una pregunta del examen, y suelta la que se estaba contestando en vivo. */
-function open(id, part = S.part) {
+function open(id) {
   S.turn++;
   S.asked = null;
   $("go").disabled = false;
-  if (part !== S.part) Object.assign(S, { part, filter: "all" });
+  $("status").textContent = "";
   S.id = id;
+  S.part = partOf(id);
   if (!filtered().some((q) => q.id === id)) S.filter = "all";
   drawBook();
   drawSheet();
+  drawPicks();
 }
 
-/** Lleva la vista al cuadernillo, y con ella el teclado y el lector de pantalla. */
+/** Lleva la vista al cuadernillo, y con ella el teclado y el lector de pantalla. Si entra entero, la
+    página se mueve lo justo: en una pantalla grande la hoja queda a la vista. */
 function show() {
   $("asked").focus({ preventScroll: true });
-  $("book").scrollIntoView({ block: "start" });
+  const book = $("book"), style = getComputedStyle(book);
+  const room = innerHeight - parseFloat(style.scrollMarginTop) - parseFloat(style.scrollMarginBottom);
+  book.scrollIntoView({ block: book.offsetHeight <= room ? "nearest" : "start", behavior: CALM.matches ? "auto" : "smooth" });
 }
 
 /** Al redibujar se pierde el botón apretado: se busca el nuevo para que el teclado siga ahí. */
-const refocus = (selector) => document.querySelector(selector)?.focus({ preventScroll: true });
+const refocus = (...selectors) => selectors.map((one) => document.querySelector(one)).find(Boolean)?.focus({ preventScroll: true });
 
 const ACTIONS = {
   open(button) {
-    const way = [...button.parentElement.children].indexOf(button);
     open(button.dataset.open);
     if ("go" in button.dataset) show();
-    else document.querySelectorAll("#book nav button")[way]?.focus({ preventScroll: true });
+    else refocus(`#book [data-way="${button.dataset.way}"]`);
   },
   pick(button) {
     if (button.closest(".why")) S.model = exam.models.findIndex((m) => m.name === SMALL); // el porqué habla de él
-    open(button.dataset.pick, "shop");
+    open(button.dataset.pick);
     drawAll();
     show();
   },
@@ -615,16 +709,29 @@ const ACTIONS = {
     if (!$("go").disabled) $("question").value = button.dataset.fresh;
     askLive(button.dataset.fresh);
   },
+  model(button) {
+    S.model = Number(button.dataset.model);
+    S.filter = "all";
+    drawAll();
+    passAgain();
+    refocus(`[data-model="${S.model}"]`);
+  },
   part(button) {
-    open(questions(button.dataset.part)[0].id, button.dataset.part);
+    S.part = button.dataset.part;
+    S.filter = "all";
+    drawSheet();
+    drawBook(); // "siguiente" es la de esta solapa
+    passAgain();
     refocus(`[data-part="${S.part}"]`);
   },
   filter(button) {
-    S.filter = button.dataset.filter;
-    if (!filtered().some((q) => q.id === S.id)) S.id = filtered()[0].id;
-    if (!S.asked) drawBook();
-    drawSheet();
-    refocus(`[data-filter="${S.filter}"]`);
+    S.filter = S.filter === button.dataset.filter ? "all" : button.dataset.filter;
+    if (!filtered().some((q) => q.id === S.id)) open(filtered()[0].id);
+    else {
+      drawSheet();
+      drawBook(); // "siguiente" es la próxima resaltada
+    }
+    refocus(`[data-filter="${button.dataset.filter}"]`);
   },
 };
 
@@ -643,10 +750,17 @@ function speak(lang) {
 function chooseLanguage(lang) {
   speak(lang);
   try { localStorage.setItem(LANG_KEY, lang); } catch { /* sin permiso para guardar: no pasa nada */ }
-  if (exam) drawAll();
+  drawAll();
 }
 $("lang").addEventListener("click", () => chooseLanguage(S.es ? "en" : "es"));
 addEventListener("demo:lang", (event) => chooseLanguage(event.detail)); // la barra del portfolio
+NARROW.addEventListener("change", () => { // al girar la tablet: de los tres cuadros a uno, o al revés
+  if (!exam) return drawSheet();
+  if (!S.asked) S.part = partOf(S.id);
+  if (!filtered().length) S.filter = "all";
+  drawSheet();
+  drawBook();
+});
 
 $("ask").addEventListener("submit", (event) => {
   event.preventDefault();
@@ -654,42 +768,43 @@ $("ask").addEventListener("submit", (event) => {
   if (question && live) askLive(question);
 });
 
-$("who").addEventListener("change", (event) => {
-  S.model = Number(event.target.value);
-  S.filter = "all";
-  drawAll();
-  refocus("#model");
-});
-
 // `toggle` no sube por el árbol: se escucha en el camino de bajada.
 $("book").addEventListener("toggle", (event) => { S.tables = event.target.open; }, true);
+$("answers").addEventListener("toggle", () => {
+  S.answers = [...$("answers").children].flatMap((one, i) => (one.open ? [i] : []));
+}, true);
 
-// En la hoja de respuestas, las flechas pasan de una pregunta a la otra (Tab saltea las cien).
-$("omr").addEventListener("keydown", (event) => {
-  const step = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -COLUMNS_OF, ArrowRight: COLUMNS_OF }[event.key];
-  if (!step) return;
-  const all = [...$("omr").querySelectorAll("button")];
-  const next = all[all.indexOf(event.target) + step];
+// En la hoja, las flechas pasan de una pregunta a la de al lado, también de cuadro a cuadro (Tab saltea las trescientas).
+$("exam").addEventListener("keydown", (event) => {
+  const way = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[event.key];
+  const cell = event.target.closest(".cell");
+  if (!way || !cell) return;
   event.preventDefault();
-  next?.focus();
+  const grid = Array.from({ length: ROWS }, (_, r) =>
+    [...document.querySelectorAll(`.part:not([hidden]) .row:nth-child(${r + 1})`)].flatMap((row) => [...row.children]));
+  const r = grid.findIndex((row) => row.includes(cell));
+  grid[r + way[0]]?.[grid[r].indexOf(cell) + way[1]]?.focus();
 });
 
 async function start() {
   let lang = new URLSearchParams(location.search).get("lang"); // los links del portfolio lo piden
   try { lang ??= localStorage.getItem(LANG_KEY); } catch { /* sin permiso para leer: en inglés */ }
   speak(lang);
+  drawAll(); // la hoja sin corregir, mientras llega el examen
   try {
     const response = await fetch("exam.json");
     if (!response.ok) throw new Error(response.status);
     exam = await response.json();
   } catch {
-    $("said").textContent = t("noExam");
-    return;
+    lost = true;
+    return drawAll();
   }
   // Si no hay modelo atrás (la página sola, o serve.py --recorded), queda lo grabado.
   live = VIDEO ? null : await fetch("api/live").then((r) => (r.ok ? r.json() : null)).catch(() => null);
   $("ask").hidden = !live;
   if (live) $("question").maxLength = live.max_question;
+  document.documentElement.dataset.ready = "";
   drawAll();
+  pass(ROWS, 900);
 }
 start();

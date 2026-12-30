@@ -63,7 +63,7 @@ def test_la_publicada_lleva_la_barra_del_portfolio(tmp_path):
     assert start.index('get("lang")') < start.index("LANG_KEY")
     # Y lo que ella ya tiene no se repite.
     css = (build_page.STATIC / "styles.css").read_text(encoding="utf-8")
-    assert '[data-framed] .links :is(#lang, [data-t="code"]) { display: none; }' in css
+    assert "[data-framed] .masthead { display: none; }" in css
 
 
 def test_al_compartir_el_link_se_ve_la_imagen_y_el_titulo(tmp_path):

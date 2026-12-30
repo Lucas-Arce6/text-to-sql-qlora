@@ -30,6 +30,7 @@ PAGE = {
     "tests/test_p05_serve.py",
     "tests/test_p05_recorded.py",
     "tests/test_p05_page.py",
+    "tests/test_p05_screen.py",
     "tests/test_p05_hub.py",
 }
 
