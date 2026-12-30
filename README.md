@@ -14,10 +14,10 @@ By **Lucas Arce** · [LinkedIn](https://www.linkedin.com/in/arce-lucas) ·
   for that one it is not worth it: three examples in the prompt do about as well, and better on the new database.
 - **The course also taught it a bad habit.** The page shows the questions it fixed and the ones it broke.
 
-![The page: someone asks the coffee shop database two questions. For each one, the small model writes a query before the course and another one after it, and both get graded. The course fixes the first question and breaks the second](docs/media/live.gif)
+![The page: the exam is one sheet with 300 questions, each with a tick or a cross. A ruler slides down it, and above the ruler the marks change to the ones the model got after the course: 63 fixed in green, 21 broken in pink. Then someone opens a broken one, a question about customers from Argentina, and sees both queries](docs/media/exam.gif)
 
-*Qwen3-1.7B answering live on an RTX 2060, without and with what it learned in the course. The course fixes
-the first question and breaks the second.*
+*All 300 questions on one sheet. Above the ruler, how the model did after the course; below it, before. The course
+fixed 63 and broke 21. [Watch it answering live on an RTX 2060](docs/media/live.mp4) (video).*
 
 **[▶ Open the whole exam in your browser](https://lucas-arce6.github.io/text-to-sql-qlora/)**: 300 questions with what
 each model answered before and after. Those answers are recorded, because the model needs a GPU. To ask it
@@ -132,6 +132,10 @@ It happened here: the session was cut at step 709 of 938 and the course went on 
 [Qwen3-8B](https://huggingface.co/Qwen/Qwen3-8B) (Apache 2.0) ·
 [gretelai/synthetic_text_to_sql](https://huggingface.co/datasets/gretelai/synthetic_text_to_sql)
 (Apache 2.0). The code is [MIT](LICENSE), and the adapter is Apache 2.0, like the model it goes on.
+The page is set in [Archivo](https://github.com/Omnibus-Type/Archivo),
+[Courier Prime](https://github.com/quoteunquoteapps/CourierPrime) and
+[Reenie Beanie](https://github.com/google/fonts/tree/main/ofl/reeniebeanie) (SIL Open Font License, kept next to
+[the fonts](text2sql/app/static/fonts)).
 Built with [Claude Code](https://claude.com/claude-code): I direct, review the results and decide; Claude
 writes the code.
 

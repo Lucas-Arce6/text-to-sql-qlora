@@ -5,69 +5,75 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>The same SQL exam, before and after fine-tuning</title>
   <meta name="description" content="Lucas Arce fine-tuned two open language models with QLoRA to turn questions in English into SQL. Compare their answers to 300 exam questions, before and after.">
+  <meta name="theme-color" content="#8fb4dc">
   <!-- Con serve.py queda vacío y la página pregunta si hay un modelo atrás. En la publicada no hay:
        build_page.py pone acá el video del modelo contestando. -->
   <meta name="video" content="">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' fill='%23fff'/%3E%3Cpath d='M5 18C8 21 10 25 13 29C16 18 22 10 30 5' fill='none' stroke='%230b7a3e' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E">
-  <!-- Si no hay internet, la página anda igual, con las letras de reemplazo de styles.css. -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Besley:wght@400..800&family=Courier+Prime:wght@400;700&family=Reenie+Beanie&display=swap">
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
 </head>
 <body>
-  <!-- La tapa de un cuadernillo de examen, el cuadernillo abierto y, abajo, la hoja de respuestas.
-       Los textos con data-t los pone app.js en el idioma elegido; el resto se dibuja con el examen.
-       La tapa tiene que contar sola qué se hizo y quién: es lo único que mira quien pasa rápido. -->
-  <main class="wrap">
-    <header class="cover">
-      <h1 data-t="title">The same SQL exam, before and after fine-tuning</h1>
-      <div>
-        <p id="intro"></p>
-        <nav class="links">
-          <a href="https://github.com/Lucas-Arce6/text-to-sql-qlora" data-t="code">Code on GitHub</a>
-          <a href="https://huggingface.co/Lucas-Arce6/qwen3-1.7b-text-to-sql-qlora" data-t="weights">Fine-tuned 1.7B on Hugging Face</a>
-          <a href="#why" data-t="whyLink">Why, and what it still gets wrong</a>
-          <button type="button" id="lang">Español</button>
-        </nav>
+  <!-- La hoja del examen entero con la regla que la recorre, el cuadernillo abierto en una pregunta, y
+       abajo las notas y el porqué. Los textos con data-t los pone app.js en el idioma elegido; las
+       marcas, las respuestas y los números salen de exam.json.
+       El encabezado cuenta solo qué se hizo y quién: es lo único que mira quien pasa rápido. -->
+  <main>
+    <header class="top">
+      <!-- La barra propia: solo se ve si no está la del portfolio (frame.js). -->
+      <div class="masthead">
+        <p class="wordmark">text-to-sql-qlora</p>
+        <p class="byline"><a href="https://www.linkedin.com/in/arce-lucas">Lucas Arce</a>
+          <a href="https://github.com/Lucas-Arce6/text-to-sql-qlora" data-t="code">Code on GitHub</a></p>
+        <button type="button" id="lang" lang="es">Español</button>
       </div>
-      <div class="form">
-        <div><span data-t="name">Name</span><b id="who"></b></div>
-        <div><span data-t="course">Course</span><b data-t="courseIs">QLoRA fine-tuning</b></div>
-        <div><span data-t="trainer">Trained by</span><b>Lucas Arce</b></div>
-        <div class="grade"><span><span data-t="gradeCommon">Public exam, common</span> <small data-t="outOf100">out of 100</small></span><span class="pen" data-grade="common"></span></div>
-        <div class="grade"><span><span data-t="gradeHard">Public exam, hard</span> <small data-t="outOf100">out of 100</small></span><span class="pen" data-grade="hard"></span></div>
-        <p id="limit"></p>
-      </div>
+      <h1 data-t="title">The same SQL exam, before and after</h1>
+      <p class="lead" data-t="lead">I gave an open language model a short course on turning questions into SQL (fine-tuning with QLoRA), and it took the same exam again. Drag the ruler to see what changed.</p>
     </header>
 
-    <form class="ask" id="ask" hidden>
-      <label><span data-t="askLabel">Ask the coffee shop database a question</span>
-        <input id="question" autocomplete="off" required></label>
-      <button class="go" id="go" data-t="askGo">Ask</button>
-      <div class="try"><span data-t="tryThese">New ones to try:</span> <span id="fresh"></span></div>
-    </form>
-    <p class="said" id="said"></p>
+    <section class="sheet" id="sheet" aria-labelledby="sheetTitle">
+      <h2 class="spoken" id="sheetTitle" data-t="sheet">The whole exam</h2>
+      <div class="name">
+        <div id="models" class="choice" role="group" aria-labelledby="nameLabel"><span id="nameLabel" data-t="name">Name</span></div>
+        <p><span data-t="course">Course</span> <b id="course">QLoRA fine-tuning</b></p>
+      </div>
+      <div class="tabs" id="tabs" role="group" data-label="parts"></div>
+      <div class="exam" id="exam">
+        <section class="part" id="part-common"></section>
+        <section class="part" id="part-hard"></section>
+        <section class="part" id="part-shop"></section>
+        <div class="ruler" id="ruler" role="slider" tabindex="0" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><span id="rulerSays"></span></div>
+      </div>
+      <div class="filters" id="filters" role="group" data-label="filters"></div>
+    </section>
+    <div class="notes">
+      <p id="said"></p>
+      <a href="https://huggingface.co/Lucas-Arce6/qwen3-1.7b-text-to-sql-qlora" data-t="weights">The trained 1.7B, on Hugging Face</a>
+    </div>
     <p class="spoken" id="status" role="status"></p>
 
-    <section class="book" id="book" aria-labelledby="asked"></section>
+    <form class="ask" id="ask" hidden>
+      <label for="question" data-t="askLabel">Ask the coffee shop database a question</label>
+      <div class="line"><input id="question" autocomplete="off" required>
+        <button class="go" id="go" data-t="askGo">Ask</button></div>
+      <p><span data-t="tryThese">New ones to try:</span> <span id="fresh"></span></p>
+    </form>
 
-    <section class="exam">
-      <div class="sheet">
-        <h2 data-t="sheet">The whole exam</h2>
-        <div class="tabs" id="tabs" role="group" data-label="parts"></div>
-        <div class="filters" id="filters" role="group" data-label="filters"></div>
-        <div class="omr" id="omr"></div>
-        <p class="total" id="total"></p>
-      </div>
-      <div class="side">
+    <section class="book" id="book" aria-labelledby="asked"></section>
+    <section class="first" aria-labelledby="picksTitle">
+      <h2 id="picksTitle" data-t="picks">Good ones to look at</h2>
+      <ul class="picks" id="picks"></ul>
+    </section>
+
+    <section class="grades">
+      <div class="report">
         <h2 data-t="report">Report card</h2>
-        <div class="scroll" id="report"></div>
-        <h2 data-t="sure">How sure is that?</h2>
+        <div class="scroll" id="report" tabindex="0" role="group" data-label="report"></div>
+      </div>
+      <div class="luck">
+        <h2 data-t="sure">How much could be luck?</h2>
+        <p id="sureHow"></p>
         <div id="luck"></div>
-        <h2 id="picksTitle"></h2>
-        <ul class="picks" id="picks"></ul>
       </div>
     </section>
 
@@ -77,6 +83,6 @@
       <p data-t="made"></p>
     </section>
   </main>
-  <noscript><p class="wrap">This page needs JavaScript to open the exam.</p></noscript>
+  <noscript><p>This page needs JavaScript to open the exam.</p></noscript>
 </body>
 </html>
